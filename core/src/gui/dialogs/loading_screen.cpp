@@ -6,6 +6,7 @@
 #include <credits.h>
 #include <gui/gui.h>
 #include <backend.h>
+#include <utils/translation.h>
 
 namespace LoadingScreen {
     ImVec2 imageSize(128.0f, 128.0f);
@@ -17,16 +18,16 @@ namespace LoadingScreen {
     void show(std::string msg) {
         backend::beginFrame();
 
-        ImGui::Begin("Main", NULL, WINDOW_FLAGS);
+        ImGui::Begin(trans::tr("Main"), NULL, WINDOW_FLAGS);
 
 
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(20.0f, 20.0f));
         ImGui::OpenPopup("Credits");
         ImGui::PushStyleColor(ImGuiCol_ModalWindowDimBg, ImVec4(0.0f, 0.0f, 0.0f, 0.0f));
-        ImGui::BeginPopupModal("Credits", NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBackground);
+        ImGui::BeginPopupModal(trans::tr("Credits"), NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBackground);
 
         ImGui::PushFont(style::hugeFont);
-        ImGui::TextUnformatted("SDR++    ");
+        ImGui::TextUnformatted(trans::tr("SDR++    "));
         ImGui::PopFont();
         ImGui::SameLine();
         ImGui::Image(icons::LOGO, imageSize);

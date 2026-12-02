@@ -1,6 +1,7 @@
 #include <imgui.h>
 #include <module.h>
 #include <gui/gui.h>
+#include <utils/translation.h>
 
 SDRPP_MOD_INFO{
     /* Name:            */ "demo",
@@ -38,7 +39,7 @@ public:
 private:
     static void menuHandler(void* ctx) {
         DemoModule* _this = (DemoModule*)ctx;
-        ImGui::Text("Hello SDR++, my name is %s", _this->name.c_str());
+        ImGui::Text(trans::tr("Hello SDR++, my name is %s"), _this->name.c_str());
     }
 
     std::string name;

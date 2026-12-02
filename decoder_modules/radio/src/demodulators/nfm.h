@@ -1,6 +1,7 @@
 #pragma once
 #include "../demod.h"
 #include <dsp/demod/fm.h>
+#include <utils/translation.h>
 
 namespace demod {
     class NFM : public Demodulator {
@@ -34,7 +35,7 @@ namespace demod {
         void stop() { demod.stop(); }
 
         void showMenu() {
-            if (ImGui::Checkbox(("Low Pass##_radio_wfm_lowpass_" + name).c_str(), &_lowPass)) {
+            if (ImGui::Checkbox(trans::tr(("Low Pass##_radio_wfm_lowpass_" + name).c_str()), &_lowPass)) {
                 demod.setLowPass(_lowPass);
                 _config->acquire();
                 _config->conf[name][getName()]["lowPass"] = _lowPass;

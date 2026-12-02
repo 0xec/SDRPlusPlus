@@ -1,4 +1,5 @@
 #include <utils/flog.h>
+#include <utils/translation.h>
 #include <module.h>
 #include <gui/gui.h>
 #include <signal_path/signal_path.h>
@@ -368,7 +369,7 @@ private:
         if (_this->running) { SmGui::BeginDisabled(); }
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##_rtlsdr_dev_sel_", _this->name), &_this->devId, _this->devListTxt.c_str())) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_rtlsdr_dev_sel_"), _this->name), &_this->devId, _this->devListTxt.c_str())) {
             _this->selectById(_this->devId);
             core::setInputSampleRate(_this->sampleRate);
             if (_this->selectedDevName != "") {
@@ -378,7 +379,7 @@ private:
             }
         }
 
-        if (SmGui::Combo(CONCAT("##_rtlsdr_sr_sel_", _this->name), &_this->srId, _this->sampleRateListTxt.c_str())) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_rtlsdr_sr_sel_"), _this->name), &_this->srId, _this->sampleRateListTxt.c_str())) {
             _this->sampleRate = sampleRates[_this->srId];
             core::setInputSampleRate(_this->sampleRate);
             if (_this->selectedDevName != "") {
@@ -391,7 +392,7 @@ private:
         SmGui::SameLine();
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Button(CONCAT("Refresh##_rtlsdr_refr_", _this->name)/*, ImVec2(refreshBtnWdith, 0)*/)) {
+        if (SmGui::Button(CONCAT(trans::tr("Refresh##_rtlsdr_refr_"), _this->name)/*, ImVec2(refreshBtnWdith, 0)*/)) {
             _this->refresh();
             _this->selectByName(_this->selectedDevName);
             core::setInputSampleRate(_this->sampleRate);
@@ -400,9 +401,9 @@ private:
         if (_this->running) { SmGui::EndDisabled(); }
 
         // Rest of rtlsdr config here
-        SmGui::LeftLabel("Direct Sampling");
+        SmGui::LeftLabel(trans::tr("Direct Sampling"));
         SmGui::FillWidth();
-        if (SmGui::Combo(CONCAT("##_rtlsdr_ds_", _this->name), &_this->directSamplingMode, directSamplingModesTxt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_rtlsdr_ds_"), _this->name), &_this->directSamplingMode, trans::trList(directSamplingModesTxt))) {
             if (_this->running) {
                 rtlsdr_set_direct_sampling(_this->openDev, _this->directSamplingMode);
 
@@ -425,9 +426,9 @@ private:
             }
         }
 
-        SmGui::LeftLabel("PPM Correction");
+        SmGui::LeftLabel(trans::tr("PPM Correction"));
         SmGui::FillWidth();
-        if (SmGui::InputInt(CONCAT("##_rtlsdr_ppm_", _this->name), &_this->ppm, 1, 10)) {
+        if (SmGui::InputInt(CONCAT(trans::tr("##_rtlsdr_ppm_"), _this->name), &_this->ppm, 1, 10)) {
             _this->ppm = std::clamp<int>(_this->ppm, -1000000, 1000000);
             if (_this->running) {
                 rtlsdr_set_freq_correction(_this->openDev, _this->ppm);
@@ -441,12 +442,12 @@ private:
 
         if (_this->tunerAgc || _this->gainList.size() == 0) { SmGui::BeginDisabled(); }
 
-        SmGui::LeftLabel("Gain");
+        SmGui::LeftLabel(trans::tr("Gain"));
         SmGui::FillWidth();
         SmGui::ForceSync();
         // TODO: FIND ANOTHER WAY
         if (_this->serverMode) {
-            if (SmGui::SliderInt(CONCAT("##_rtlsdr_gain_", _this->name), &_this->gainId, 0, _this->gainList.size() - 1, SmGui::FMT_STR_NONE)) {
+            if (SmGui::SliderInt(CONCAT(trans::tr("##_rtlsdr_gain_"), _this->name), &_this->gainId, 0, _this->gainList.size() - 1, SmGui::FMT_STR_NONE)) {
                 _this->updateGainTxt();
                 if (_this->running) {
                     rtlsdr_set_tuner_gain(_this->openDev, _this->gainList[_this->gainId]);
@@ -459,7 +460,7 @@ private:
             }
         }
         else {
-            if (ImGui::SliderInt(CONCAT("##_rtlsdr_gain_", _this->name), &_this->gainId, 0, _this->gainList.size() - 1, _this->dbTxt)) {
+            if (ImGui::SliderInt(CONCAT(trans::tr("##_rtlsdr_gain_"), _this->name), &_this->gainId, 0, _this->gainList.size() - 1, _this->dbTxt)) {
                 _this->updateGainTxt();
                 if (_this->running) {
                     rtlsdr_set_tuner_gain(_this->openDev, _this->gainList[_this->gainId]);
@@ -475,7 +476,7 @@ private:
         
         if (_this->tunerAgc || _this->gainList.size() == 0) { SmGui::EndDisabled(); }
 
-        if (SmGui::Checkbox(CONCAT("Bias T##_rtlsdr_rtl_biast_", _this->name), &_this->biasT)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("Bias T##_rtlsdr_rtl_biast_"), _this->name), &_this->biasT)) {
             if (_this->running) {
                 rtlsdr_set_bias_tee(_this->openDev, _this->biasT);
             }
@@ -486,7 +487,7 @@ private:
             }
         }
 
-        if (SmGui::Checkbox(CONCAT("Offset Tuning##_rtlsdr_rtl_ofs_", _this->name), &_this->offsetTuning)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("Offset Tuning##_rtlsdr_rtl_ofs_"), _this->name), &_this->offsetTuning)) {
             if (_this->running) {
                 rtlsdr_set_offset_tuning(_this->openDev, _this->offsetTuning);
             }
@@ -497,7 +498,7 @@ private:
             }
         }
 
-        if (SmGui::Checkbox(CONCAT("RTL AGC##_rtlsdr_rtl_agc_", _this->name), &_this->rtlAgc)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("RTL AGC##_rtlsdr_rtl_agc_"), _this->name), &_this->rtlAgc)) {
             if (_this->running) {
                 rtlsdr_set_agc_mode(_this->openDev, _this->rtlAgc);
             }
@@ -509,7 +510,7 @@ private:
         }
 
         SmGui::ForceSync();
-        if (SmGui::Checkbox(CONCAT("Tuner AGC##_rtlsdr_tuner_agc_", _this->name), &_this->tunerAgc)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("Tuner AGC##_rtlsdr_tuner_agc_"), _this->name), &_this->tunerAgc)) {
             if (_this->running) {
                 if (_this->tunerAgc) {
                     rtlsdr_set_tuner_gain_mode(_this->openDev, 0);

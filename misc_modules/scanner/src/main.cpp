@@ -4,6 +4,9 @@
 #include <gui/style.h>
 #include <signal_path/signal_path.h>
 #include <chrono>
+#include <algorithm>
+#include <cmath>
+#include <utils/translation.h>
 
 SDRPP_MOD_INFO{
     /* Name:            */ "scanner",
@@ -45,39 +48,44 @@ private:
         float menuWidth = ImGui::GetContentRegionAvail().x;
         
         if (_this->running) { ImGui::BeginDisabled(); }
-        ImGui::LeftLabel("Start");
+        ImGui::LeftLabel(trans::tr("Start Frequency"));
         ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
-        if (ImGui::InputDouble("##start_freq_scanner", &_this->startFreq, 100.0, 100000.0, "%0.0f")) {
-            _this->startFreq = round(_this->startFreq);
+        double startMHz = _this->startFreq / 1000000.0;
+        if (ImGui::InputDouble("##start_freq_scanner", &startMHz, 1.0, 10.0, "%.6f")) {
+            _this->startFreq = round(startMHz * 1000000.0);
         }
-        ImGui::LeftLabel("Stop");
+        ImGui::LeftLabel(trans::tr("Stop Frequency"));
         ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
-        if (ImGui::InputDouble("##stop_freq_scanner", &_this->stopFreq, 100.0, 100000.0, "%0.0f")) {
-            _this->stopFreq = round(_this->stopFreq);
+        double stopMHz = _this->stopFreq / 1000000.0;
+        if (ImGui::InputDouble("##stop_freq_scanner", &stopMHz, 1.0, 10.0, "%.6f")) {
+            _this->stopFreq = round(stopMHz * 1000000.0);
         }
-        ImGui::LeftLabel("Interval");
+        ImGui::LeftLabel(trans::tr("Step Size"));
         ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
-        if (ImGui::InputDouble("##interval_scanner", &_this->interval, 100.0, 100000.0, "%0.0f")) {
-            _this->interval = round(_this->interval);
+        double stepMHz = _this->interval / 1000000.0;
+        if (ImGui::InputDouble("##interval_scanner", &stepMHz, 0.001, 0.01, "%.6f")) {
+            _this->interval = (std::max<double>)(round(stepMHz * 1000000.0), 1000.0);
         }
-        ImGui::LeftLabel("Passband Ratio (%)");
+        ImGui::LeftLabel(trans::tr("Passband Ratio (%)"));
         ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
         if (ImGui::InputDouble("##pb_ratio_scanner", &_this->passbandRatio, 1.0, 10.0, "%0.0f")) {
             _this->passbandRatio = std::clamp<double>(round(_this->passbandRatio), 1.0, 100.0);
         }
-        ImGui::LeftLabel("Tuning Time (ms)");
+        ImGui::LeftLabel(trans::tr("Tuning Time (ms)"));
         ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
         if (ImGui::InputInt("##tuning_time_scanner", &_this->tuningTime, 100, 1000)) {
             _this->tuningTime = std::clamp<int>(_this->tuningTime, 100, 10000.0);
         }
-        ImGui::LeftLabel("Linger Time (ms)");
+        ImGui::LeftLabel(trans::tr("Linger Time (ms)"));
         ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
         if (ImGui::InputInt("##linger_time_scanner", &_this->lingerTime, 100, 1000)) {
             _this->lingerTime = std::clamp<int>(_this->lingerTime, 100, 10000.0);
         }
         if (_this->running) { ImGui::EndDisabled(); }
 
-        ImGui::LeftLabel("Level");
+        ImGui::Checkbox(trans::tr("Fast Scan##_scanner_fast_"), &_this->fastScan);
+
+        ImGui::LeftLabel(trans::tr("Level"));
         ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
         ImGui::SliderFloat("##scanner_level", &_this->level, -150.0, 0.0);
 
@@ -100,25 +108,75 @@ private:
         ImGui::EndTable();
 
         if (!_this->running) {
-            if (ImGui::Button("Start##scanner_start", ImVec2(menuWidth, 0))) {
+            if (ImGui::Button(trans::tr("Start##scanner_start"), ImVec2(menuWidth, 0))) {
                 _this->start();
             }
-            ImGui::Text("Status: Idle");
+            ImGui::Text(trans::tr("Status: Idle"));
         }
         else {
-            if (ImGui::Button("Stop##scanner_start", ImVec2(menuWidth, 0))) {
+            if (ImGui::Button(trans::tr("Stop##scanner_start"), ImVec2(menuWidth, 0))) {
                 _this->stop();
             }
             if (_this->receiving) {
-                ImGui::TextColored(ImVec4(0, 1, 0, 1), "Status: Receiving");
+                ImGui::TextColored(ImVec4(0, 1, 0, 1),trans::tr("Status: Receiving"));
             }
             else if (_this->tuning) {
-                ImGui::TextColored(ImVec4(0, 1, 1, 1), "Status: Tuning");
+                ImGui::TextColored(ImVec4(0, 1, 1, 1),trans::tr("Status: Tuning"));
             }
             else {
-                ImGui::TextColored(ImVec4(1, 1, 0, 1), "Status: Scanning");
+                ImGui::TextColored(ImVec4(1, 1, 0, 1),trans::tr("Status: Scanning"));
             }
         }
+
+        // Signal list
+        ImGui::Text(trans::tr("Signal List (%d)"), (int)_this->signals.size());
+        ImGui::SameLine();
+        ImGui::SetCursorPosX(menuWidth - ImGui::CalcTextSize(trans::tr("Clear List")).x - (10.0f * style::uiScale));
+        if (ImGui::Button(trans::tr("Clear List##_scanner_clear_"))) {
+            std::lock_guard<std::mutex> lck(_this->scanMtx);
+            _this->signals.clear();
+        }
+
+        if (ImGui::BeginTable(("scanner_signal_table" + _this->name).c_str(), 2, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY, ImVec2(0, 200.0f * style::uiScale))) {
+            ImGui::TableSetupScrollFreeze(0, 1);
+            ImGui::TableSetupColumn(trans::tr("Frequency"));
+            ImGui::TableSetupColumn(trans::tr("Level"));
+            ImGui::TableHeadersRow();
+
+            std::lock_guard<std::mutex> lck(_this->scanMtx);
+            char txt[64];
+            int rowId = 0;
+            for (auto& sig : _this->signals) {
+                ImGui::TableNextRow();
+                ImGui::TableSetColumnIndex(0);
+                ImGui::PushID(rowId++);
+                snprintf(txt, sizeof(txt), "%.3f MHz", sig.freq / 1000000.0);
+                if (ImGui::Selectable(txt)) {
+                    _this->current = sig.freq;
+                    tuner::normalTuning(gui::waterfall.selectedVFO, sig.freq);
+                    gui::freqSelect.setFrequency(sig.freq);
+                }
+                ImGui::PopID();
+                ImGui::TableSetColumnIndex(1);
+                snprintf(txt, sizeof(txt), "%.0f dB", sig.level);
+                ImGui::TextUnformatted(txt);
+            }
+            ImGui::EndTable();
+        }
+    }
+
+    // Must be called with scanMtx held
+    void recordSignal(double freq, float sigLevel) {
+        double vfoWidth = sigpath::vfoManager.getBandwidth(gui::waterfall.selectedVFO);
+        double tolerance = (std::max<double>)(interval, (vfoWidth * (passbandRatio * 0.01f)) / 2.0);
+        for (Signal_t& sig : signals) {
+            if (std::abs(sig.freq - freq) <= tolerance) {
+                sig.level = (std::max)(sig.level, sigLevel);
+                return;
+            }
+        }
+        signals.push_back({ freq, sigLevel });
+        std::sort(signals.begin(), signals.end(), [](const Signal_t& a, const Signal_t& b) { return a.freq < b.freq; });
     }
 
     void start() {
@@ -153,7 +211,6 @@ private:
 
                 // Check if we are waiting for a tune
                 if (tuning) {
-                    flog::warn("Tuning");
                     if ((std::chrono::duration_cast<std::chrono::milliseconds>(now - lastTuneTime)).count() > tuningTime) {
                         tuning = false;
                     }
@@ -175,7 +232,6 @@ private:
                 double vfoWidth = sigpath::vfoManager.getBandwidth(gui::waterfall.selectedVFO);
 
                 if (receiving) {
-                    flog::warn("Receiving");
                 
                     float maxLevel = getMaxLevel(data, current, vfoWidth, dataWidth, wfStart, wfWidth);
                     if (maxLevel >= level) {
@@ -186,7 +242,32 @@ private:
                     }
                 }
                 else {
-                    flog::warn("Seeking signal");
+                    // Fast scan: record every signal on the visible spectrum,
+                    // then jump straight to the next chunk
+                    if (fastScan) {
+                        double detectWidth = vfoWidth * (passbandRatio * 0.01f);
+                        double viewLow = (std::max)(startFreq, wfStart + (detectWidth / 2.0));
+                        double viewHigh = (std::min)(stopFreq, wfEnd - (detectWidth / 2.0));
+                        for (double f = viewLow; f <= viewHigh; f += interval) {
+                            float sigLevel = getMaxLevel(data, f, detectWidth, dataWidth, wfStart, wfWidth);
+                            if (sigLevel >= level) { recordSignal(f, sigLevel); }
+                        }
+
+                        // Jump to the next chunk in the scan direction
+                        if (scanUp) {
+                            current = wfEnd + interval;
+                            if (current > stopFreq) { current = startFreq; }
+                        }
+                        else {
+                            current = wfStart - interval;
+                            if (current < startFreq) { current = stopFreq; }
+                        }
+                        lastTuneTime = now;
+                        tuning = true;
+                        gui::waterfall.releaseLatestFFT();
+                        continue;
+                    }
+
                     double bottomLimit = current;
                     double topLimit = current;
                     
@@ -280,10 +361,18 @@ private:
     int tuningTime = 250;
     int lingerTime = 1000.0;
     float level = -50.0;
-    bool receiving = true;
+    bool receiving = false;
     bool tuning = false;
     bool scanUp = true;
     bool reverseLock = false;
+    bool fastScan = true;
+
+    // Signals found by the fast scan, sorted by frequency
+    struct Signal_t {
+        double freq;
+        float level;
+    };
+    std::vector<Signal_t> signals;
     std::chrono::time_point<std::chrono::high_resolution_clock> lastSignalTime;
     std::chrono::time_point<std::chrono::high_resolution_clock> lastTuneTime;
     std::thread workerThread;

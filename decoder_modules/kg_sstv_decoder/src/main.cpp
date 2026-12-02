@@ -6,7 +6,6 @@
 #include <signal_path/signal_path.h>
 #include <module.h>
 #include <filesystem>
-#include <dsp/pll.h>
 #include <dsp/stream.h>
 #include <dsp/demodulator.h>
 #include <dsp/window.h>
@@ -19,6 +18,7 @@
 #include <fstream>
 #include <chrono>
 #include "kg_sstv_dsp.h"
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -130,7 +130,7 @@ private:
         ImGui::SetNextItemWidth(menuWidth);
         _this->diag.draw();
 
-        if (ImGui::Checkbox(CONCAT("Show Reference Lines##m17_showlines_", _this->name), &_this->showLines)) {
+        if (ImGui::Checkbox(CONCAT(trans::tr("Show Reference Lines##m17_showlines_"), _this->name), &_this->showLines)) {
             if (_this->showLines) {
                 _this->diag.lines.push_back(-0.75f);
                 _this->diag.lines.push_back(-0.25f);

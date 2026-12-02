@@ -10,6 +10,7 @@
 #include <gui/widgets/stepped_slider.h>
 #include <dsp/routing/stream_link.h>
 #include <utils/optionlist.h>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -196,7 +197,7 @@ private:
 
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##_hermes_dev_sel_", _this->name), &_this->devId, _this->devices.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_hermes_dev_sel_"), _this->name), &_this->devId, _this->devices.txt)) {
             _this->selectMac(_this->devices.key(_this->devId));
             core::setInputSampleRate(_this->sampleRate);
             if (!_this->selectedMac.empty()) {
@@ -206,7 +207,7 @@ private:
             }
         }
 
-        if (SmGui::Combo(CONCAT("##_hermes_sr_sel_", _this->name), &_this->srId, _this->samplerates.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_hermes_sr_sel_"), _this->name), &_this->srId, _this->samplerates.txt)) {
             _this->sampleRate = _this->samplerates.key(_this->srId);
             core::setInputSampleRate(_this->sampleRate);
             if (!_this->selectedMac.empty()) {
@@ -219,7 +220,7 @@ private:
         SmGui::SameLine();
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Button(CONCAT("Refresh##_hermes_refr_", _this->name))) {
+        if (SmGui::Button(CONCAT(trans::tr("Refresh##_hermes_refr_"), _this->name))) {
             _this->refresh();
             config.acquire();
             std::string mac = config.conf["device"];
@@ -232,7 +233,7 @@ private:
 
         // TODO: Device parameters
 
-        SmGui::LeftLabel("LNA Gain");
+        SmGui::LeftLabel(trans::tr("LNA Gain"));
         SmGui::FillWidth();
         if (SmGui::SliderInt("##hermes_source_lna_gain", &_this->gain, 0, 60)) {
             if (_this->running) {

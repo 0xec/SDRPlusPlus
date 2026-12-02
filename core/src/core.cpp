@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <gui/main_window.h>
 #include <gui/style.h>
+#include <utils/translation.h>
 #include <gui/gui.h>
 #include <gui/icons.h>
 #include <version.h>
@@ -220,18 +221,37 @@ int sdrpp_main(int argc, char* argv[]) {
     defConfig["moduleInstances"]["Frequency Manager"] = "frequency_manager";
     defConfig["moduleInstances"]["Recorder"] = "recorder";
     defConfig["moduleInstances"]["Rigctl Server"] = "rigctl_server";
-    // defConfig["moduleInstances"]["Rigctl Client"] = "rigctl_client";
-    // TODO: Enable rigctl_client when ready
-    // defConfig["moduleInstances"]["Scanner"] = "scanner";
-    // TODO: Enable scanner when ready
+    defConfig["moduleInstances"]["Rigctl Client"] = "rigctl_client";
+    defConfig["moduleInstances"]["Scanner"] = "scanner";
 
+    // Extra hardware sources
+    defConfig["moduleInstances"]["BladeRF Source"] = "bladerf_source";
+    defConfig["moduleInstances"]["LimeSDR Source"] = "limesdr_source";
+    defConfig["moduleInstances"]["SoapySDR Source"] = "soapy_source";
+
+    // Decoders
+    defConfig["moduleInstances"]["DAB Decoder"] = "dab_decoder";
+    defConfig["moduleInstances"]["M17 Decoder"] = "m17_decoder";
+    defConfig["moduleInstances"]["RyFi Decoder"] = "ryfi_decoder";
+    defConfig["moduleInstances"]["VOR Receiver"] = "vor_receiver";
+
+    // Misc
+    defConfig["moduleInstances"]["Scheduler"] = "scheduler";
+    defConfig["moduleInstances"]["PortAudio Sink"] = "new_portaudio_sink";
+
+
+    // UI language
+    defConfig["language"] = "zh";
 
     // Themes
     defConfig["theme"] = "Dark";
 #ifdef __ANDROID__
     defConfig["uiScale"] = 3.0f;
+    defConfig["uiScaleMode"] = "manual";
 #else
     defConfig["uiScale"] = 1.0f;
+    // In auto mode, the scale is resolved from the monitor/window content scale
+    defConfig["uiScaleMode"] = "auto";
 #endif
 
     defConfig["modules"] = json::array();
@@ -362,6 +382,7 @@ int sdrpp_main(int argc, char* argv[]) {
 
     core::configManager.acquire();
     std::string resDir = core::configManager.conf["resourcesDirectory"];
+    std::string language = core::configManager.conf["language"];
     json bandColors = core::configManager.conf["bandColors"];
     core::configManager.release();
 
@@ -371,6 +392,9 @@ int sdrpp_main(int argc, char* argv[]) {
         flog::error("Resource directory doesn't exist! Please make sure that you've configured it correctly in config.json (check readme for details)");
         return 1;
     }
+
+    // Initialize UI translation (must be done before fonts are loaded)
+    trans::init(resDir, language);
 
     // Initialize backend
     int biRes = backend::init(resDir);
@@ -383,15 +407,15 @@ int sdrpp_main(int argc, char* argv[]) {
     thememenu::init(resDir);
     LoadingScreen::init();
 
-    LoadingScreen::show("Loading icons");
+    LoadingScreen::show(trans::tr("Loading icons"));
     flog::info("Loading icons");
     if (!icons::load(resDir)) { return -1; }
 
-    LoadingScreen::show("Loading band plans");
+    LoadingScreen::show(trans::tr("Loading band plans"));
     flog::info("Loading band plans");
     bandplan::loadFromDir(resDir + "/bandplans");
 
-    LoadingScreen::show("Loading band plan colors");
+    LoadingScreen::show(trans::tr("Loading band plan colors"));
     flog::info("Loading band plans color table");
     bandplan::loadColorTable(bandColors);
 

@@ -3,6 +3,7 @@
 #include <imgui.h>
 #include <string>
 #include <gui/gui.h>
+#include <utils/translation.h>
 
 #define GENERIC_DIALOG_BUTTONS_OK           "Ok\0"
 #define GENERIC_DIALOG_BUTTONS_YES_NO       "Yes\0No\0"
@@ -36,7 +37,7 @@ namespace ImGui {
 
                 // Draw button
                 if (bid) { ImGui::SameLine(); }
-                if (ImGui::Button((buttons + idstr).c_str())) {
+                if (ImGui::Button((trans::tr(buttons) + idstr).c_str())) {
                     open = false;
                     ImGui::EndPopup();
                     return bid;

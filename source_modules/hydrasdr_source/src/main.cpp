@@ -1,4 +1,5 @@
 #include <imgui.h>
+#include <utils/translation.h>
 #include <utils/flog.h>
 #include <module.h>
 #include <gui/gui.h>
@@ -337,7 +338,7 @@ private:
 
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##_hydrasdr_dev_sel_", _this->name), &_this->devId, _this->devices.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_hydrasdr_dev_sel_"), _this->name), &_this->devId, _this->devices.txt)) {
             _this->selectBySerial(_this->devices[_this->devId]);
             core::setInputSampleRate(_this->sampleRate);
             if (_this->selectedSerStr != "") {
@@ -347,7 +348,7 @@ private:
             }
         }
 
-        if (SmGui::Combo(CONCAT("##_hydrasdr_sr_sel_", _this->name), &_this->srId, _this->samplerates.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_hydrasdr_sr_sel_"), _this->name), &_this->srId, _this->samplerates.txt)) {
             _this->sampleRate = _this->samplerates[_this->srId];
             core::setInputSampleRate(_this->sampleRate);
             if (_this->selectedSerStr != "") {
@@ -360,7 +361,7 @@ private:
         SmGui::SameLine();
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Button(CONCAT("Refresh##_hydrasdr_refr_", _this->name))) {
+        if (SmGui::Button(CONCAT(trans::tr("Refresh##_hydrasdr_refr_"), _this->name))) {
             _this->refresh();
             config.acquire();
             std::string devSerial = config.conf["device"];
@@ -371,9 +372,9 @@ private:
 
         if (_this->running) { SmGui::EndDisabled(); }
 
-        SmGui::LeftLabel("Antenna Port");
+        SmGui::LeftLabel(trans::tr("Antenna Port"));
         SmGui::FillWidth();
-        if (SmGui::Combo(CONCAT("##_hydrasdr_port_", _this->name), &_this->portId, _this->ports.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_hydrasdr_port_"), _this->name), &_this->portId, _this->ports.txt)) {
             if (_this->running) {
                 hydrasdr_set_rf_port(_this->openDev, _this->ports[_this->portId]);
             }
@@ -385,9 +386,9 @@ private:
         }
 
         SmGui::BeginGroup();
-        SmGui::Columns(3, CONCAT("HydraSDRGainModeColumns##_", _this->name), false);
+        SmGui::Columns(3, CONCAT(trans::tr("HydraSDRGainModeColumns##_"), _this->name), false);
         SmGui::ForceSync();
-        if (SmGui::RadioButton(CONCAT("Sensitive##_hydrasdr_gm_", _this->name), _this->gainMode == 0)) {
+        if (SmGui::RadioButton(CONCAT(trans::tr("Sensitive##_hydrasdr_gm_"), _this->name), _this->gainMode == 0)) {
             _this->gainMode = 0;
             if (_this->running) {
                 hydrasdr_set_lna_agc(_this->openDev, 0);
@@ -402,7 +403,7 @@ private:
         }
         SmGui::NextColumn();
         SmGui::ForceSync();
-        if (SmGui::RadioButton(CONCAT("Linear##_hydrasdr_gm_", _this->name), _this->gainMode == 1)) {
+        if (SmGui::RadioButton(CONCAT(trans::tr("Linear##_hydrasdr_gm_"), _this->name), _this->gainMode == 1)) {
             _this->gainMode = 1;
             if (_this->running) {
                 hydrasdr_set_lna_agc(_this->openDev, 0);
@@ -417,7 +418,7 @@ private:
         }
         SmGui::NextColumn();
         SmGui::ForceSync();
-        if (SmGui::RadioButton(CONCAT("Free##_hydrasdr_gm_", _this->name), _this->gainMode == 2)) {
+        if (SmGui::RadioButton(CONCAT(trans::tr("Free##_hydrasdr_gm_"), _this->name), _this->gainMode == 2)) {
             _this->gainMode = 2;
             if (_this->running) {
                 if (_this->lnaAgc) {
@@ -442,15 +443,15 @@ private:
                 config.release(true);
             }
         }
-        SmGui::Columns(1, CONCAT("EndHydraSDRGainModeColumns##_", _this->name), false);
+        SmGui::Columns(1, CONCAT(trans::tr("EndHydraSDRGainModeColumns##_"), _this->name), false);
         SmGui::EndGroup();
 
         // Gain menus
 
         if (_this->gainMode == 0) {
-            SmGui::LeftLabel("Gain");
+            SmGui::LeftLabel(trans::tr("Gain"));
             SmGui::FillWidth();
-            if (SmGui::SliderInt(CONCAT("##_hydrasdr_sens_gain_", _this->name), &_this->sensitiveGain, 0, 21)) {
+            if (SmGui::SliderInt(CONCAT(trans::tr("##_hydrasdr_sens_gain_"), _this->name), &_this->sensitiveGain, 0, 21)) {
                 if (_this->running) {
                     hydrasdr_set_sensitivity_gain(_this->openDev, _this->sensitiveGain);
                 }
@@ -462,9 +463,9 @@ private:
             }
         }
         else if (_this->gainMode == 1) {
-            SmGui::LeftLabel("Gain");
+            SmGui::LeftLabel(trans::tr("Gain"));
             SmGui::FillWidth();
-            if (SmGui::SliderInt(CONCAT("##_hydrasdr_lin_gain_", _this->name), &_this->linearGain, 0, 21)) {
+            if (SmGui::SliderInt(CONCAT(trans::tr("##_hydrasdr_lin_gain_"), _this->name), &_this->linearGain, 0, 21)) {
                 if (_this->running) {
                     hydrasdr_set_linearity_gain(_this->openDev, _this->linearGain);
                 }
@@ -478,9 +479,9 @@ private:
         else if (_this->gainMode == 2) {
             // TODO: Switch to a table for alignment
             if (_this->lnaAgc) { SmGui::BeginDisabled(); }
-            SmGui::LeftLabel("LNA Gain");
+            SmGui::LeftLabel(trans::tr("LNA Gain"));
             SmGui::FillWidth();
-            if (SmGui::SliderInt(CONCAT("##_hydrasdr_lna_gain_", _this->name), &_this->lnaGain, 0, 15)) {
+            if (SmGui::SliderInt(CONCAT(trans::tr("##_hydrasdr_lna_gain_"), _this->name), &_this->lnaGain, 0, 15)) {
                 if (_this->running) {
                     hydrasdr_set_lna_gain(_this->openDev, _this->lnaGain);
                 }
@@ -493,9 +494,9 @@ private:
             if (_this->lnaAgc) { SmGui::EndDisabled(); }
 
             if (_this->mixerAgc) { SmGui::BeginDisabled(); }
-            SmGui::LeftLabel("Mixer Gain");
+            SmGui::LeftLabel(trans::tr("Mixer Gain"));
             SmGui::FillWidth();
-            if (SmGui::SliderInt(CONCAT("##_hydrasdr_mix_gain_", _this->name), &_this->mixerGain, 0, 15)) {
+            if (SmGui::SliderInt(CONCAT(trans::tr("##_hydrasdr_mix_gain_"), _this->name), &_this->mixerGain, 0, 15)) {
                 if (_this->running) {
                     hydrasdr_set_mixer_gain(_this->openDev, _this->mixerGain);
                 }
@@ -507,9 +508,9 @@ private:
             }
             if (_this->mixerAgc) { SmGui::EndDisabled(); }
 
-            SmGui::LeftLabel("VGA Gain");
+            SmGui::LeftLabel(trans::tr("VGA Gain"));
             SmGui::FillWidth();
-            if (SmGui::SliderInt(CONCAT("##_hydrasdr_vga_gain_", _this->name), &_this->vgaGain, 0, 15)) {
+            if (SmGui::SliderInt(CONCAT(trans::tr("##_hydrasdr_vga_gain_"), _this->name), &_this->vgaGain, 0, 15)) {
                 if (_this->running) {
                     hydrasdr_set_vga_gain(_this->openDev, _this->vgaGain);
                 }
@@ -522,7 +523,7 @@ private:
 
             // AGC Control
             SmGui::ForceSync();
-            if (SmGui::Checkbox(CONCAT("LNA AGC##_hydrasdr_", _this->name), &_this->lnaAgc)) {
+            if (SmGui::Checkbox(CONCAT(trans::tr("LNA AGC##_hydrasdr_"), _this->name), &_this->lnaAgc)) {
                 if (_this->running) {
                     if (_this->lnaAgc) {
                         hydrasdr_set_lna_agc(_this->openDev, 1);
@@ -539,7 +540,7 @@ private:
                 }
             }
             SmGui::ForceSync();
-            if (SmGui::Checkbox(CONCAT("Mixer AGC##_hydrasdr_", _this->name), &_this->mixerAgc)) {
+            if (SmGui::Checkbox(CONCAT(trans::tr("Mixer AGC##_hydrasdr_"), _this->name), &_this->mixerAgc)) {
                 if (_this->running) {
                     if (_this->mixerAgc) {
                         hydrasdr_set_mixer_agc(_this->openDev, 1);
@@ -558,7 +559,7 @@ private:
         }
 
         // Bias T
-        if (SmGui::Checkbox(CONCAT("Bias T##_hydrasdr_", _this->name), &_this->biasT)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("Bias T##_hydrasdr_"), _this->name), &_this->biasT)) {
             if (_this->running) {
                 hydrasdr_set_rf_bias(_this->openDev, _this->biasT);
             }

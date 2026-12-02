@@ -1,4 +1,5 @@
 #include <imgui.h>
+#include <utils/translation.h>
 #include <module.h>
 #include <gui/gui.h>
 #include <gui/smgui.h>
@@ -209,7 +210,7 @@ private:
 
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##_dlcr_dev_sel_", _this->name), &_this->devId, _this->devices.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_dlcr_dev_sel_"), _this->name), &_this->devId, _this->devices.txt)) {
             _this->select(_this->devices.key(_this->devId));
             core::setInputSampleRate(_this->sampleRate);
             // TODO: Save
@@ -217,7 +218,7 @@ private:
 
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Button(CONCAT("Refresh##_dlcr_refr_", _this->name))) {
+        if (SmGui::Button(CONCAT(trans::tr("Refresh##_dlcr_refr_"), _this->name))) {
             _this->refresh();
             _this->select(_this->selectedSerial);
             core::setInputSampleRate(_this->sampleRate);
@@ -225,40 +226,40 @@ private:
 
         if (_this->running) { SmGui::EndDisabled(); }
 
-        SmGui::LeftLabel("Clock Source");
+        SmGui::LeftLabel(trans::tr("Clock Source"));
         SmGui::FillWidth();
-        if (SmGui::Combo(CONCAT("##_dlcr_clock_", _this->name), &_this->clockSourceId, _this->clockSources.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_dlcr_clock_"), _this->name), &_this->clockSourceId, _this->clockSources.txt)) {
             if (_this->running) {
                 dlcr_set_clock_source(_this->openDev, _this->clockSources[_this->clockSourceId]);
             }
             // TODO: Save
         }
 
-        SmGui::LeftLabel("Channel");
+        SmGui::LeftLabel(trans::tr("Channel"));
         SmGui::FillWidth();
-        SmGui::Combo(CONCAT("##_dlcr_chan_", _this->name), &_this->channelId, _this->channels.txt);
+        SmGui::Combo(CONCAT(trans::tr("##_dlcr_chan_"), _this->name), &_this->channelId, _this->channels.txt);
 
-        SmGui::LeftLabel("LNA Gain");
+        SmGui::LeftLabel(trans::tr("LNA Gain"));
         SmGui::FillWidth();
-        if (SmGui::SliderInt(CONCAT("##_dlcr_lna_gain_", _this->name), &_this->lnaGain, 0, 14)) {
+        if (SmGui::SliderInt(CONCAT(trans::tr("##_dlcr_lna_gain_"), _this->name), &_this->lnaGain, 0, 14)) {
             if (_this->running) {
                 dlcr_set_lna_gain(_this->openDev, DLCR_CHAN_ALL, _this->lnaGain);
             }
             // TODO: Save
         }
 
-        SmGui::LeftLabel("Mixer Gain");
+        SmGui::LeftLabel(trans::tr("Mixer Gain"));
         SmGui::FillWidth();
-        if (SmGui::SliderInt(CONCAT("##_dlcr_mixer_gain_", _this->name), &_this->mixerGain, 0, 15)) {
+        if (SmGui::SliderInt(CONCAT(trans::tr("##_dlcr_mixer_gain_"), _this->name), &_this->mixerGain, 0, 15)) {
             if (_this->running) {
                 dlcr_set_mixer_gain(_this->openDev, DLCR_CHAN_ALL, _this->mixerGain);
             }
             // TODO: Save
         }
 
-        SmGui::LeftLabel("VGA Gain");
+        SmGui::LeftLabel(trans::tr("VGA Gain"));
         SmGui::FillWidth();
-        if (SmGui::SliderInt(CONCAT("##_dlcr_vga_gain_", _this->name), &_this->vgaGain, 0, 15)) {
+        if (SmGui::SliderInt(CONCAT(trans::tr("##_dlcr_vga_gain_"), _this->name), &_this->vgaGain, 0, 15)) {
             if (_this->running) {
                 dlcr_set_vga_gain(_this->openDev, DLCR_CHAN_ALL, _this->vgaGain);
             }
@@ -266,19 +267,19 @@ private:
         }
 
 #ifdef DRAGONLABS_SOURCE_ENABLE_DEBUG
-        SmGui::Checkbox(CONCAT("Debug##_dlcr_debug_", _this->name), &_this->debug);
+        SmGui::Checkbox(CONCAT(trans::tr("Debug##_dlcr_debug_"), _this->name), &_this->debug);
 
         if (_this->debug) {
             ImGui::Separator();
 
-            SmGui::LeftLabel("Clockgen Reg");
+            SmGui::LeftLabel(trans::tr("Clockgen Reg"));
             SmGui::FillWidth();
-            SmGui::InputText(CONCAT("##_dlcr_clk_reg_", _this->name), _this->clkRegStr, 256);
-            SmGui::LeftLabel("Clockgen Value");
+            SmGui::InputText(CONCAT(trans::tr("##_dlcr_clk_reg_"), _this->name), _this->clkRegStr, 256);
+            SmGui::LeftLabel(trans::tr("Clockgen Value"));
             SmGui::FillWidth();
-            SmGui::InputText(CONCAT("##_dlcr_clk_val_", _this->name), _this->clkValStr, 256);
+            SmGui::InputText(CONCAT(trans::tr("##_dlcr_clk_val_"), _this->name), _this->clkValStr, 256);
             SmGui::FillWidth();
-            if (SmGui::Button(CONCAT("Read##_dlcr_clk_rd_", _this->name))) {
+            if (SmGui::Button(CONCAT(trans::tr("Read##_dlcr_clk_rd_"), _this->name))) {
                 if (_this->running) {
                     uint8_t val;
                     dlcr_si5351c_read_reg(_this->openDev, std::stoi(_this->clkRegStr, NULL, 16), &val);
@@ -286,7 +287,7 @@ private:
                 }
             }
             SmGui::FillWidth();
-            if (SmGui::Button(CONCAT("Write##_dlcr_clk_wr_", _this->name))) {
+            if (SmGui::Button(CONCAT(trans::tr("Write##_dlcr_clk_wr_"), _this->name))) {
                 if (_this->running) {
                     dlcr_si5351c_write_reg(_this->openDev, std::stoi(_this->clkRegStr, NULL, 16), std::stoi(_this->clkValStr, NULL, 16));
                 }
@@ -294,14 +295,14 @@ private:
 
             ImGui::Separator();
 
-            SmGui::LeftLabel("Synth Reg");
+            SmGui::LeftLabel(trans::tr("Synth Reg"));
             SmGui::FillWidth();
-            SmGui::InputText(CONCAT("##_dlcr_syn_reg_", _this->name), _this->synRegStr, 256);
-            SmGui::LeftLabel("Synth Value");
+            SmGui::InputText(CONCAT(trans::tr("##_dlcr_syn_reg_"), _this->name), _this->synRegStr, 256);
+            SmGui::LeftLabel(trans::tr("Synth Value"));
             SmGui::FillWidth();
-            SmGui::InputText(CONCAT("##_dlcr_syn_val_", _this->name), _this->synValStr, 256);
+            SmGui::InputText(CONCAT(trans::tr("##_dlcr_syn_val_"), _this->name), _this->synValStr, 256);
             SmGui::FillWidth();
-            if (SmGui::Button(CONCAT("Read##_dlcr_syn_rd_", _this->name))) {
+            if (SmGui::Button(CONCAT(trans::tr("Read##_dlcr_syn_rd_"), _this->name))) {
                 if (_this->running) {
                     uint16_t val;
                     dlcr_lmx2572_read_reg(_this->openDev, std::stoi(_this->synRegStr, NULL, 16), &val);
@@ -309,7 +310,7 @@ private:
                 }
             }
             SmGui::FillWidth();
-            if (SmGui::Button(CONCAT("Write##_dlcr_syn_wr_", _this->name))) {
+            if (SmGui::Button(CONCAT(trans::tr("Write##_dlcr_syn_wr_"), _this->name))) {
                 if (_this->running) {
                     dlcr_lmx2572_write_reg(_this->openDev, std::stoi(_this->synRegStr, NULL, 16), std::stoi(_this->synValStr, NULL, 16));
                 }
@@ -317,14 +318,14 @@ private:
 
             ImGui::Separator();
 
-            SmGui::LeftLabel("ADC Reg");
+            SmGui::LeftLabel(trans::tr("ADC Reg"));
             SmGui::FillWidth();
-            SmGui::InputText(CONCAT("##_dlcr_adc_reg_", _this->name), _this->adcRegStr, 256);
-            SmGui::LeftLabel("ADC Value");
+            SmGui::InputText(CONCAT(trans::tr("##_dlcr_adc_reg_"), _this->name), _this->adcRegStr, 256);
+            SmGui::LeftLabel(trans::tr("ADC Value"));
             SmGui::FillWidth();
-            SmGui::InputText(CONCAT("##_dlcr_adc_val_", _this->name), _this->adcValStr, 256);
+            SmGui::InputText(CONCAT(trans::tr("##_dlcr_adc_val_"), _this->name), _this->adcValStr, 256);
             SmGui::FillWidth();
-            if (SmGui::Button(CONCAT("Read##_dlcr_adc_rd_", _this->name))) {
+            if (SmGui::Button(CONCAT(trans::tr("Read##_dlcr_adc_rd_"), _this->name))) {
                 if (_this->running) {
                     uint8_t val;
                     dlcr_mcp37211_read_reg(_this->openDev, std::stoi(_this->adcRegStr, NULL, 16), &val);
@@ -332,7 +333,7 @@ private:
                 }
             }
             SmGui::FillWidth();
-            if (SmGui::Button(CONCAT("Write##_dlcr_adc_wr_", _this->name))) {
+            if (SmGui::Button(CONCAT(trans::tr("Write##_dlcr_adc_wr_"), _this->name))) {
                 if (_this->running) {
                     dlcr_mcp37211_write_reg(_this->openDev, std::stoi(_this->adcRegStr, NULL, 16), std::stoi(_this->adcValStr, NULL, 16));
                 }
@@ -340,14 +341,14 @@ private:
 
             ImGui::Separator();
 
-            SmGui::LeftLabel("Tuner Reg");
+            SmGui::LeftLabel(trans::tr("Tuner Reg"));
             SmGui::FillWidth();
-            SmGui::InputText(CONCAT("##_dlcr_tun_reg_", _this->name), _this->tunRegStr, 256);
-            SmGui::LeftLabel("Tuner Value");
+            SmGui::InputText(CONCAT(trans::tr("##_dlcr_tun_reg_"), _this->name), _this->tunRegStr, 256);
+            SmGui::LeftLabel(trans::tr("Tuner Value"));
             SmGui::FillWidth();
-            SmGui::InputText(CONCAT("##_dlcr_tun_val_", _this->name), _this->tunValStr, 256);
+            SmGui::InputText(CONCAT(trans::tr("##_dlcr_tun_val_"), _this->name), _this->tunValStr, 256);
             SmGui::FillWidth();
-            if (SmGui::Button(CONCAT("Read##_dlcr_tun_rd_", _this->name))) {
+            if (SmGui::Button(CONCAT(trans::tr("Read##_dlcr_tun_rd_"), _this->name))) {
                 if (_this->running) {
                     uint8_t val[8];
                     dlcr_r860_read_reg(_this->openDev, DLCR_TUNER_ALL, std::stoi(_this->tunRegStr, NULL, 16), val);
@@ -358,7 +359,7 @@ private:
                 }
             }
             SmGui::FillWidth();
-            if (SmGui::Button(CONCAT("Write##_dlcr_tun_wr_", _this->name))) {
+            if (SmGui::Button(CONCAT(trans::tr("Write##_dlcr_tun_wr_"), _this->name))) {
                 if (_this->running) {
                     dlcr_r860_write_reg(_this->openDev, DLCR_TUNER_ALL, std::stoi(_this->tunRegStr, NULL, 16), std::stoi(_this->tunValStr, NULL, 16));
                 }
@@ -366,17 +367,17 @@ private:
 
             ImGui::Separator();
 
-            SmGui::LeftLabel("Synth Freq");
+            SmGui::LeftLabel(trans::tr("Synth Freq"));
             SmGui::FillWidth();
             ImGui::InputDouble("##_dlcr_synth_freq", &_this->synthFreq);
             SmGui::FillWidth();
-            if (SmGui::Button(CONCAT("Tune##_dlcr_synth_freq", _this->name))) {
+            if (SmGui::Button(CONCAT(trans::tr("Tune##_dlcr_synth_freq"), _this->name))) {
                 if (_this->running) {
                     lmx2572_tune(_this->openDev, _this->synthFreq);
                 }
             }
             SmGui::FillWidth();
-            if (SmGui::Button(CONCAT("Shutdown##_dlcr_synth_freq", _this->name))) {
+            if (SmGui::Button(CONCAT(trans::tr("Shutdown##_dlcr_synth_freq"), _this->name))) {
                 if (_this->running) {
                     lmx2572_shutdown(_this->openDev);
                 }
@@ -384,7 +385,7 @@ private:
 
             ImGui::Separator();
 
-            SmGui::Checkbox("Calibrate##_dlcr_cal", &_this->docal);
+            SmGui::Checkbox(trans::tr("Calibrate##_dlcr_cal"), &_this->docal);
 
             ImGui::Separator();
         }

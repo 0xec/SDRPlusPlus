@@ -5,7 +5,6 @@
 #include <signal_path/signal_path.h>
 #include <module.h>
 #include <gui/gui.h>
-#include <dsp/pll.h>
 #include <dsp/stream.h>
 #include <dsp/demodulator.h>
 #include <dsp/window.h>
@@ -21,6 +20,7 @@
 #include <gui/widgets/symbol_diagram.h>
 
 #include <fstream>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -138,21 +138,21 @@ private:
         _this->symDiag.draw();
 
         if (_this->logsVisible) {
-            if (ImGui::Button("Hide logs", ImVec2(menuWidth, 0))) { _this->logsVisible = false; }
+            if (ImGui::Button(trans::tr("Hide logs"), ImVec2(menuWidth, 0))) { _this->logsVisible = false; }
         }
         else {
-            if (ImGui::Button("Show logs", ImVec2(menuWidth, 0))) { _this->logsVisible = true; }
+            if (ImGui::Button(trans::tr("Show logs"), ImVec2(menuWidth, 0))) { _this->logsVisible = true; }
         }
 
         if (_this->logsVisible) {
             std::lock_guard<std::mutex> lck(_this->logsMtx);
 
-            ImGui::Begin("Falcon9 Telemetry");
+            ImGui::Begin(trans::tr("Falcon9 Telemetry"));
             ImGui::BeginTabBar("Falcon9Tabs");
 
             // GPS Logs
-            ImGui::BeginTabItem("GPS");
-            if (ImGui::Button("Clear logs##GPSClear")) { _this->gpsLogs.clear(); }
+            ImGui::BeginTabItem(trans::tr("GPS"));
+            if (ImGui::Button(trans::tr("Clear logs##GPSClear"))) { _this->gpsLogs.clear(); }
             ImGui::BeginChild(ImGuiID("GPSChild"));
             ImGui::TextUnformatted(_this->gpsLogs.c_str());
             ImGui::SetScrollHereY(1.0f);
@@ -160,17 +160,17 @@ private:
             ImGui::EndTabItem();
 
             // STMM1A Logs
-            ImGui::BeginTabItem("STMM1A");
+            ImGui::BeginTabItem(trans::tr("STMM1A"));
 
             ImGui::EndTabItem();
 
             // STMM1B Logs
-            ImGui::BeginTabItem("STMM1B");
+            ImGui::BeginTabItem(trans::tr("STMM1B"));
 
             ImGui::EndTabItem();
 
             // STMM1C Logs
-            ImGui::BeginTabItem("STMM1C");
+            ImGui::BeginTabItem(trans::tr("STMM1C"));
 
             ImGui::EndTabItem();
 

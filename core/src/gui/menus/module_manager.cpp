@@ -4,6 +4,7 @@
 #include <string.h>
 #include <gui/style.h>
 #include <gui/dialogs/dialog_box.h>
+#include <utils/translation.h>
 
 namespace module_manager_menu {
     char modName[1024];
@@ -63,13 +64,13 @@ namespace module_manager_menu {
                     confirmOpened = true;
                 }
                 ImGui::SetCursorPos(ImVec2(cpos.x + textOff.x, cpos.y + textOff.y));
-                ImGui::TextUnformatted("_");
+                ImGui::TextUnformatted(trans::tr("_"));
             }
             ImGui::EndTable();
         }
 
         if (ImGui::GenericDialog("module_mgr_confirm_", confirmOpened, GENERIC_DIALOG_BUTTONS_YES_NO, []() {
-                ImGui::Text("Deleting \"%s\". Are you sure?", toBeRemoved.c_str());
+                ImGui::Text(trans::tr("Deleting \"%s\". Are you sure?"), toBeRemoved.c_str());
             }) == GENERIC_DIALOG_BUTTON_YES) {
             core::moduleManager.deleteInstance(toBeRemoved);
             modified = true;
@@ -97,7 +98,7 @@ namespace module_manager_menu {
 
             ImGui::TableSetColumnIndex(2);
             if (strlen(modName) == 0) { style::beginDisabled(); }
-            if (ImGui::Button("+##module_mgr_add_btn", ImVec2(btnSize.x, 0))) {
+            if (ImGui::Button(trans::tr("+##module_mgr_add_btn"), ImVec2(btnSize.x, 0))) {
                 if (!core::moduleManager.createInstance(modName, modTypes[modTypeId])) {
                     core::moduleManager.postInit(modName);
                     modified = true;

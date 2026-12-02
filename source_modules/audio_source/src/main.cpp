@@ -9,6 +9,7 @@
 #include <gui/widgets/stepped_slider.h>
 #include <utils/optionlist.h>
 #include <RtAudio.h>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -231,7 +232,7 @@ private:
 
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##_audio_dev_sel_", _this->name), &_this->devId, _this->devices.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_audio_dev_sel_"), _this->name), &_this->devId, _this->devices.txt)) {
             std::string dev = _this->devices.key(_this->devId);
             _this->select(dev);
             core::setInputSampleRate(_this->sampleRate);
@@ -240,7 +241,7 @@ private:
             config.release(true);
         }
 
-        if (SmGui::Combo(CONCAT("##_audio_sr_sel_", _this->name), &_this->srId, _this->sampleRates.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_audio_sr_sel_"), _this->name), &_this->srId, _this->sampleRates.txt)) {
             _this->sampleRate = _this->sampleRates[_this->srId];
             core::setInputSampleRate(_this->sampleRate);
             if (!_this->selectedDevice.empty()) {
@@ -253,7 +254,7 @@ private:
         SmGui::SameLine();
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Button(CONCAT("Refresh##_audio_refr_", _this->name))) {
+        if (SmGui::Button(CONCAT(trans::tr("Refresh##_audio_refr_"), _this->name))) {
             _this->refresh();
             _this->select(_this->selectedDevice);
             core::setInputSampleRate(_this->sampleRate);

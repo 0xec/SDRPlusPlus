@@ -7,6 +7,7 @@
 #include <core.h>
 #include <utils/optionlist.h>
 #include <atomic>
+#include <utils/translation.h>
 
 SDRPP_MOD_INFO{
     /* Name:            */ "rfnm_source",
@@ -339,13 +340,13 @@ private:
 
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##_rfnm_dev_sel_", _this->name), &_this->devId, _this->devices.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_rfnm_dev_sel_"), _this->name), &_this->devId, _this->devices.txt)) {
             _this->select(_this->devices.key(_this->devId));
             core::setInputSampleRate(_this->sampleRate);
             // TODO: Save
         }
 
-        if (SmGui::Combo(CONCAT("##_rfnm_sr_sel_", _this->name), &_this->srId, _this->samplerates.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_rfnm_sr_sel_"), _this->name), &_this->srId, _this->samplerates.txt)) {
             _this->sampleRate = _this->samplerates.key(_this->srId);
             core::setInputSampleRate(_this->sampleRate);
             // TODO: Save
@@ -354,16 +355,16 @@ private:
         SmGui::SameLine();
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Button(CONCAT("Refresh##_rfnm_refr_", _this->name))) {
+        if (SmGui::Button(CONCAT(trans::tr("Refresh##_rfnm_refr_"), _this->name))) {
             _this->refresh();
             _this->select(_this->selectedSerial);
             core::setInputSampleRate(_this->sampleRate);
         }
 
         if (_this->daughterboards.size() > 1) {
-            SmGui::LeftLabel("Daughterboard");
+            SmGui::LeftLabel(trans::tr("Daughterboard"));
             SmGui::FillWidth();
-            if (SmGui::Combo(CONCAT("##_rfnm_dgb_sel_", _this->name), &_this->dgbId, _this->daughterboards.txt)) {
+            if (SmGui::Combo(CONCAT(trans::tr("##_rfnm_dgb_sel_"), _this->name), &_this->dgbId, _this->daughterboards.txt)) {
                 // Open the device
                 librfnm* dev = new librfnm(librfnm_transport::LIBRFNM_TRANSPORT_USB, _this->selectedSerial);
 
@@ -378,9 +379,9 @@ private:
         }
         
         if (_this->paths.size() > 1) {
-            SmGui::LeftLabel("Antenna Path");
+            SmGui::LeftLabel(trans::tr("Antenna Path"));
             SmGui::FillWidth();
-            if (SmGui::Combo(CONCAT("##_rfnm_path_sel_", _this->name), &_this->pathId, _this->paths.txt)) {
+            if (SmGui::Combo(CONCAT(trans::tr("##_rfnm_path_sel_"), _this->name), &_this->pathId, _this->paths.txt)) {
                 // Open the device
                 librfnm* dev = new librfnm(librfnm_transport::LIBRFNM_TRANSPORT_USB, _this->selectedSerial);
 
@@ -396,18 +397,18 @@ private:
 
         if (_this->running) { SmGui::EndDisabled(); }
 
-        SmGui::LeftLabel("Bandwidth");
+        SmGui::LeftLabel(trans::tr("Bandwidth"));
         SmGui::FillWidth();
-        if (SmGui::Combo(CONCAT("##_rfnm_bw_sel_", _this->name), &_this->bwId, _this->bandwidths.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_rfnm_bw_sel_"), _this->name), &_this->bwId, _this->bandwidths.txt)) {
             if (_this->running) {
                 // TODO: Set
             }
             // TODO: Save
         }
 
-        SmGui::LeftLabel("Gain");
+        SmGui::LeftLabel(trans::tr("Gain"));
         SmGui::FillWidth();
-        if (SmGui::SliderInt(CONCAT("##_rfnm_gain_", _this->name), &_this->gain, _this->gainMin, _this->gainMax)) {
+        if (SmGui::SliderInt(CONCAT(trans::tr("##_rfnm_gain_"), _this->name), &_this->gain, _this->gainMin, _this->gainMax)) {
             if (_this->running) {
                 _this->openDev->s->rx.ch[_this->currentPath.chId].gain = _this->gain;
                 rfnm_api_failcode fail = _this->openDev->set(_this->currentPath.appliesCh);
@@ -415,7 +416,7 @@ private:
             // TODO: Save
         }
 
-        if (SmGui::Checkbox(CONCAT("FM Notch##_rfnm_", _this->name), &_this->fmNotch)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("FM Notch##_rfnm_"), _this->name), &_this->fmNotch)) {
             if (_this->running) {
                 _this->openDev->s->rx.ch[_this->currentPath.chId].fm_notch = _this->fmNotch ? rfnm_fm_notch::RFNM_FM_NOTCH_ON : rfnm_fm_notch::RFNM_FM_NOTCH_OFF;
                 rfnm_api_failcode fail = _this->openDev->set(_this->currentPath.appliesCh);

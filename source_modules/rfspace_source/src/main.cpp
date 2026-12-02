@@ -10,6 +10,7 @@
 #include <gui/widgets/stepped_slider.h>
 #include <utils/optionlist.h>
 #include <gui/smgui.h>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -131,14 +132,14 @@ private:
         gui::mainWindow.playButtonLocked = !connected;
 
         if (connected) { SmGui::BeginDisabled(); }
-        if (SmGui::InputText(CONCAT("##_rfspace_srv_host_", _this->name), _this->hostname, 1023)) {
+        if (SmGui::InputText(CONCAT(trans::tr("##_rfspace_srv_host_"), _this->name), _this->hostname, 1023)) {
             config.acquire();
             config.conf["hostname"] = _this->hostname;
             config.release(true);
         }
         SmGui::SameLine();
         SmGui::FillWidth();
-        if (SmGui::InputInt(CONCAT("##_rfspace_srv_port_", _this->name), &_this->port, 0, 0)) {
+        if (SmGui::InputInt(CONCAT(trans::tr("##_rfspace_srv_port_"), _this->name), &_this->port, 0, 0)) {
             config.acquire();
             config.conf["port"] = _this->port;
             config.release(true);
@@ -148,7 +149,7 @@ private:
         if (_this->running) { SmGui::BeginDisabled(); }
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (!connected && SmGui::Button("Connect##rfspace_source")) {
+        if (!connected && SmGui::Button(trans::tr("Connect##rfspace_source"))) {
             try {
                 if (_this->client) { _this->client.reset(); }
                 _this->client = rfspace::connect(_this->hostname, _this->port, &_this->stream);
@@ -158,7 +159,7 @@ private:
                 flog::error("Could not connect to SDR: {}", e.what());
             }
         }
-        else if (connected && SmGui::Button("Disconnect##rfspace_source")) {
+        else if (connected && SmGui::Button(trans::tr("Disconnect##rfspace_source"))) {
             _this->client->close();
         }
         if (_this->running) { SmGui::EndDisabled(); }
@@ -167,7 +168,7 @@ private:
         if (connected) {
             if (_this->running) { SmGui::BeginDisabled(); }
 
-            SmGui::LeftLabel("Samplerate");
+            SmGui::LeftLabel(trans::tr("Samplerate"));
             SmGui::FillWidth();
             if (SmGui::Combo("##rfspace_source_samp_rate", &_this->srId, _this->sampleRates.txt)) {
                 _this->sampleRate = _this->sampleRates[_this->srId];
@@ -182,7 +183,7 @@ private:
             if (_this->running) { SmGui::EndDisabled(); }
 
             if (_this->client->deviceId == rfspace::RFSPACE_DEV_ID_CLOUD_IQ) {
-                SmGui::LeftLabel("Antenna Port");
+                SmGui::LeftLabel(trans::tr("Antenna Port"));
                 SmGui::FillWidth();
                 if (SmGui::Combo("##rfspace_source_rf_port", &_this->rfPortId, _this->rfPorts.txt)) {
                     _this->client->setPort(_this->rfPorts[_this->rfPortId]);
@@ -193,7 +194,7 @@ private:
                 }
             }
 
-            SmGui::LeftLabel("Gain");
+            SmGui::LeftLabel(trans::tr("Gain"));
             SmGui::FillWidth();
             if (SmGui::SliderFloatWithSteps("##rfspace_source_gain", &_this->gain, -30, 0, 10, SmGui::FMT_STR_FLOAT_DB_NO_DECIMAL)) {
                 _this->client->setGain(_this->gain);
@@ -203,14 +204,14 @@ private:
                 config.release(true);
             }
 
-            SmGui::Text("Status:");
+            SmGui::Text(trans::tr("Status:"));
             SmGui::SameLine();
             SmGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f), _this->connectedStr.c_str());
         }
         else {
-            SmGui::Text("Status:");
+            SmGui::Text(trans::tr("Status:"));
             SmGui::SameLine();
-            SmGui::Text("Not connected");
+            SmGui::Text(trans::tr("Not connected"));
         }
     }
 

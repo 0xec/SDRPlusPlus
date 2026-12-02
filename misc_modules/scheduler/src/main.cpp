@@ -3,6 +3,7 @@
 #include <gui/gui.h>
 #include <sched_task.h>
 #include <map>
+#include <utils/translation.h>
 
 SDRPP_MOD_INFO{
     /* Name:            */ "scheduler",
@@ -113,7 +114,7 @@ private:
                 }
 
                 ImGui::TableSetColumnIndex(1);
-                ImGui::TextUnformatted("todo");
+                ImGui::TextUnformatted(trans::tr("todo"));
             }
             ImGui::EndTable();
         }

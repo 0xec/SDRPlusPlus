@@ -10,6 +10,7 @@
 #include <gui/widgets/stepped_slider.h>
 #include <utils/optionlist.h>
 #include <gui/dialogs/dialog_box.h>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -150,18 +151,18 @@ private:
         gui::mainWindow.playButtonLocked = !connected;
 
         ImGui::GenericDialog("##sdrpp_srv_src_err_dialog", _this->serverBusy, GENERIC_DIALOG_BUTTONS_OK, [=](){
-            ImGui::TextUnformatted("This server is already in use.");
+            ImGui::TextUnformatted(trans::tr("This server is already in use."));
         });
 
         if (connected) { style::beginDisabled(); }
-        if (ImGui::InputText(CONCAT("##sdrpp_srv_srv_host_", _this->name), _this->hostname, 1023)) {
+        if (ImGui::InputText(CONCAT(trans::tr("##sdrpp_srv_srv_host_"), _this->name), _this->hostname, 1023)) {
             config.acquire();
             config.conf["hostname"] = _this->hostname;
             config.release(true);
         }
         ImGui::SameLine();
         ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
-        if (ImGui::InputInt(CONCAT("##sdrpp_srv_srv_port_", _this->name), &_this->port, 0, 0)) {
+        if (ImGui::InputInt(CONCAT(trans::tr("##sdrpp_srv_srv_port_"), _this->name), &_this->port, 0, 0)) {
             config.acquire();
             config.conf["port"] = _this->port;
             config.release(true);
@@ -169,17 +170,17 @@ private:
         if (connected) { style::endDisabled(); }
 
         if (_this->running) { style::beginDisabled(); }
-        if (!connected && ImGui::Button("Connect##sdrpp_srv_source", ImVec2(menuWidth, 0))) {
+        if (!connected && ImGui::Button(trans::tr("Connect##sdrpp_srv_source"), ImVec2(menuWidth, 0))) {
             _this->tryConnect();
         }
-        else if (connected && ImGui::Button("Disconnect##sdrpp_srv_source", ImVec2(menuWidth, 0))) {
+        else if (connected && ImGui::Button(trans::tr("Disconnect##sdrpp_srv_source"), ImVec2(menuWidth, 0))) {
             _this->client->close();
         }
         if (_this->running) { style::endDisabled(); }
 
 
         if (connected) {
-            ImGui::LeftLabel("Sample type");
+            ImGui::LeftLabel(trans::tr("Sample type"));
             ImGui::FillWidth();
             if (ImGui::Combo("##sdrpp_srv_source_samp_type", &_this->sampleTypeId, _this->sampleTypeList.txt)) {
                 _this->client->setSampleType(_this->sampleTypeList[_this->sampleTypeId]);
@@ -190,7 +191,7 @@ private:
                 config.release(true);
             }
             
-            if (ImGui::Checkbox("Compression", &_this->compression)) {
+            if (ImGui::Checkbox(trans::tr("Compression"), &_this->compression)) {
                 _this->client->setCompression(_this->compression);
 
                 // Save config
@@ -201,7 +202,7 @@ private:
 
             bool dummy = true;
             style::beginDisabled();
-            ImGui::Checkbox("Full IQ", &dummy);
+            ImGui::Checkbox(trans::tr("Full IQ"), &dummy);
             style::endDisabled();
 
             // Calculate datarate
@@ -212,18 +213,18 @@ private:
                 _this->client->bytes = 0;
             }
 
-            ImGui::TextUnformatted("Status:");
+            ImGui::TextUnformatted(trans::tr("Status:"));
             ImGui::SameLine();
-            ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f), "Connected (%.3f Mbit/s)", _this->datarate);
+            ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f),trans::tr("Connected (%.3f Mbit/s)"), _this->datarate);
 
-            ImGui::CollapsingHeader("Source [REMOTE]", ImGuiTreeNodeFlags_DefaultOpen);
+            ImGui::CollapsingHeader(trans::tr("Source [REMOTE]"), ImGuiTreeNodeFlags_DefaultOpen);
 
             _this->client->showMenu();
         }
         else {
-            ImGui::TextUnformatted("Status:");
+            ImGui::TextUnformatted(trans::tr("Status:"));
             ImGui::SameLine();
-            ImGui::TextUnformatted("Not connected (--.--- Mbit/s)");
+            ImGui::TextUnformatted(trans::tr("Not connected (--.--- Mbit/s)"));
         }
     }
 

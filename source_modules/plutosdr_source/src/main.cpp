@@ -10,6 +10,7 @@
 #include <utils/optionlist.h>
 #include <algorithm>
 #include <regex>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -375,7 +376,7 @@ private:
             config.release(true);
         }
 
-        if (SmGui::Combo(CONCAT("##_pluto_sr_", _this->name), &_this->srId, _this->samplerates.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_pluto_sr_"), _this->name), &_this->srId, _this->samplerates.txt)) {
             _this->samplerate = _this->samplerates.value(_this->srId);
             core::setInputSampleRate(_this->samplerate);
             if (!_this->devDesc.empty()) {
@@ -389,16 +390,16 @@ private:
         SmGui::SameLine();
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Button(CONCAT("Refresh##_pluto_refr_", _this->name))) {
+        if (SmGui::Button(CONCAT(trans::tr("Refresh##_pluto_refr_"), _this->name))) {
             _this->refresh();
             _this->select(_this->devDesc);
             core::setInputSampleRate(_this->samplerate);
         }
         if (_this->running) { SmGui::EndDisabled(); }
 
-        SmGui::LeftLabel("Bandwidth");
+        SmGui::LeftLabel(trans::tr("Bandwidth"));
         SmGui::FillWidth();
-        if (SmGui::Combo(CONCAT("##_pluto_bw_", _this->name), &_this->bwId, _this->bandwidths.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_pluto_bw_"), _this->name), &_this->bwId, _this->bandwidths.txt)) {
             _this->bandwidth = _this->bandwidths.value(_this->bwId);
             if (_this->running) {
                 _this->setBandwidth(_this->bandwidth);
@@ -410,10 +411,10 @@ private:
             }
         }
 
-        SmGui::LeftLabel("Gain Mode");
+        SmGui::LeftLabel(trans::tr("Gain Mode"));
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##_pluto_gainmode_select_", _this->name), &_this->gmId, _this->gainModes.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_pluto_gainmode_select_"), _this->name), &_this->gmId, _this->gainModes.txt)) {
             if (_this->running) {
                 iio_channel_attr_write(_this->rxChan, "gain_control_mode", _this->gainModes.value(_this->gmId).c_str());
             }
@@ -424,10 +425,10 @@ private:
             }
         }
 
-        SmGui::LeftLabel("Gain");
+        SmGui::LeftLabel(trans::tr("Gain"));
         if (_this->gmId) { SmGui::BeginDisabled(); }
         SmGui::FillWidth();
-        if (SmGui::SliderFloatWithSteps(CONCAT("##_pluto_gain__", _this->name), &_this->gain, -1.0f, 73.0f, 1.0f, SmGui::FMT_STR_FLOAT_DB_NO_DECIMAL)) {
+        if (SmGui::SliderFloatWithSteps(CONCAT(trans::tr("##_pluto_gain__"), _this->name), &_this->gain, -1.0f, 73.0f, 1.0f, SmGui::FMT_STR_FLOAT_DB_NO_DECIMAL)) {
             if (_this->running) {
                 iio_channel_attr_write_double(_this->rxChan, "hardwaregain", _this->gain);
             }

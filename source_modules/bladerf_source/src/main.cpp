@@ -11,6 +11,7 @@
 #include <gui/smgui.h>
 #include <algorithm>
 #include <utils/optionlist.h>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -445,7 +446,7 @@ private:
 
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##_balderf_dev_sel_", _this->name), &_this->devId, _this->devListTxt.c_str())) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_balderf_dev_sel_"), _this->name), &_this->devId, _this->devListTxt.c_str())) {
             bladerf_devinfo info = _this->devInfoList[_this->devId];
             _this->selectByInfo(&info);
             core::setInputSampleRate(_this->sampleRate);
@@ -454,7 +455,7 @@ private:
             config.release(true);
         }
 
-        if (SmGui::Combo(CONCAT("##_balderf_sr_sel_", _this->name), &_this->srId, _this->sampleRatesTxt.c_str())) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_balderf_sr_sel_"), _this->name), &_this->srId, _this->sampleRatesTxt.c_str())) {
             _this->sampleRate = _this->sampleRates[_this->srId];
             core::setInputSampleRate(_this->sampleRate);
             if (_this->selectedSerial != "") {
@@ -468,7 +469,7 @@ private:
         SmGui::SameLine();
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Button(CONCAT("Refresh##_balderf_refr_", _this->name))) {
+        if (SmGui::Button(CONCAT(trans::tr("Refresh##_balderf_refr_"), _this->name))) {
             _this->refresh();
             _this->selectBySerial(_this->selectedSerial, false);
             core::setInputSampleRate(_this->sampleRate);
@@ -476,9 +477,9 @@ private:
 
         // Channel selection (only show if more than one channel)
         if (_this->channelCount > 1) {
-            SmGui::LeftLabel("RX Channel");
+            SmGui::LeftLabel(trans::tr("RX Channel"));
             SmGui::FillWidth();
-            SmGui::Combo(CONCAT("##_balderf_ch_sel_", _this->name), &_this->chanId, _this->channelNamesTxt.c_str());
+            SmGui::Combo(CONCAT(trans::tr("##_balderf_ch_sel_"), _this->name), &_this->chanId, _this->channelNamesTxt.c_str());
             if (_this->selectedSerial != "") {
                 config.acquire();
                 config.conf["devices"][_this->selectedSerial]["channelId"] = _this->chanId;
@@ -488,9 +489,9 @@ private:
 
         if (_this->running) { SmGui::EndDisabled(); }
 
-        SmGui::LeftLabel("Bandwidth");
+        SmGui::LeftLabel(trans::tr("Bandwidth"));
         SmGui::FillWidth();
-        if (SmGui::Combo(CONCAT("##_balderf_bw_sel_", _this->name), &_this->bwId, _this->bandwidthsTxt.c_str())) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_balderf_bw_sel_"), _this->name), &_this->bwId, _this->bandwidthsTxt.c_str())) {
             if (_this->running) {
                 bladerf_set_bandwidth(_this->openDev, BLADERF_CHANNEL_RX(_this->chanId), (_this->bwId == _this->bandwidths.size()) ? std::clamp<uint64_t>(_this->sampleRate, _this->bwRange->min, _this->bwRange->max) : _this->bandwidths[_this->bwId], NULL);
             }
@@ -501,9 +502,9 @@ private:
             }
         }
 
-        SmGui::LeftLabel("Clock Source");
+        SmGui::LeftLabel(trans::tr("Clock Source"));
         SmGui::FillWidth();
-        if (SmGui::Combo(CONCAT("##_balderf_clk_sel_", _this->name), &_this->clkId, _this->clocks.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_balderf_clk_sel_"), _this->name), &_this->clkId, _this->clocks.txt)) {
             if (_this->running) {
                 _this->setClockSource(_this->clocks[_this->clkId]);
             }
@@ -515,10 +516,10 @@ private:
         }
 
         // General config BS
-        SmGui::LeftLabel("Gain control mode");
+        SmGui::LeftLabel(trans::tr("Gain control mode"));
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##_balderf_gm_sel_", _this->name), &_this->gainMode, _this->gainModesTxt.c_str()) && _this->selectedSerial != "") {
+        if (SmGui::Combo(CONCAT(trans::tr("##_balderf_gm_sel_"), _this->name), &_this->gainMode, _this->gainModesTxt.c_str()) && _this->selectedSerial != "") {
             if (_this->running) {
                 bladerf_set_gain_mode(_this->openDev, BLADERF_CHANNEL_RX(_this->chanId), _this->gainModes[_this->gainMode].mode);
             }
@@ -536,7 +537,7 @@ private:
         if (_this->selectedSerial != "") {
             if (_this->gainModes[_this->gainMode].mode != BLADERF_GAIN_MANUAL) { SmGui::BeginDisabled(); }
         }
-        SmGui::LeftLabel("Gain");
+        SmGui::LeftLabel(trans::tr("Gain"));
         SmGui::FillWidth();
         if (SmGui::SliderInt("##_balderf_oag_sel_", &_this->overallGain, (_this->gainRange != NULL) ? _this->gainRange->min : 0, (_this->gainRange != NULL) ? _this->gainRange->max : 60)) {
             if (_this->running) {
@@ -554,7 +555,7 @@ private:
         }
 
         if (_this->selectedBladeType == BLADERF_TYPE_V2) {
-            if (SmGui::Checkbox("Bias-T##_balderf_biast_", &_this->biasT)) {
+            if (SmGui::Checkbox(trans::tr("Bias-T##_balderf_biast_"), &_this->biasT)) {
                 if (_this->running) {
                     bladerf_set_bias_tee(_this->openDev, BLADERF_CHANNEL_RX(_this->chanId), _this->biasT);
                 }

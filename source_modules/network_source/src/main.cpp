@@ -9,6 +9,7 @@
 #include <gui/smgui.h>
 #include <gui/widgets/stepped_slider.h>
 #include <utils/optionlist.h>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -228,7 +229,7 @@ private:
         }
 
         // Mode protocol selector
-        SmGui::LeftLabel("Protocol");
+        SmGui::LeftLabel(trans::tr("Protocol"));
         SmGui::FillWidth();
         if (SmGui::Combo(("##network_source_proto_" + _this->name).c_str(), &_this->protoId, _this->protocols.txt)) {
             _this->proto = _this->protocols.value(_this->protoId);
@@ -238,7 +239,7 @@ private:
         }
 
         // Sample type selector
-        SmGui::LeftLabel("Sample type");
+        SmGui::LeftLabel(trans::tr("Sample type"));
         SmGui::FillWidth();
         if (SmGui::Combo(("##network_source_samp_" + _this->name).c_str(), &_this->sampTypeId, _this->sampleTypes.txt)) {
             _this->sampType = _this->sampleTypes.value(_this->sampTypeId);
@@ -248,7 +249,7 @@ private:
         }
 
         // Samplerate selector
-        SmGui::LeftLabel("Samplerate");
+        SmGui::LeftLabel(trans::tr("Samplerate"));
         SmGui::FillWidth();
         if (SmGui::InputInt(("##network_source_sr_" + _this->name).c_str(), &_this->tempSamplerate)) {
             // Prevent silly values from silly users
@@ -257,7 +258,7 @@ private:
         bool applyEn = (!_this->running && _this->tempSamplerate != _this->samplerate);
         if (!applyEn) { SmGui::BeginDisabled(); }
         SmGui::FillWidth();
-        if (SmGui::Button(("Apply##network_source_apply_" + _this->name).c_str())) {
+        if (SmGui::Button(trans::tr(("Apply##network_source_apply_" + _this->name).c_str()))) {
             _this->samplerate = _this->tempSamplerate;
             core::setInputSampleRate(_this->samplerate);
             config.acquire();
@@ -267,7 +268,7 @@ private:
         if (!applyEn) { SmGui::EndDisabled(); }
 
         if (_this->tempSamplerate != _this->samplerate) {
-            SmGui::TextColored(ImVec4(1.0f, 1.0f, 0.0f, 1.0f), "Warning: Samplerate not applied yet");
+            SmGui::TextColored(ImVec4(1.0f, 1.0f, 0.0f, 1.0f),trans::tr("Warning: Samplerate not applied yet"));
         }
 
         if (_this->running) { SmGui::EndDisabled(); }

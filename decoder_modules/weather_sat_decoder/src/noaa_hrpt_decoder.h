@@ -8,6 +8,7 @@
 #include <gui/widgets/symbol_diagram.h>
 #include <gui/widgets/line_push_image.h>
 #include <gui/gui.h>
+#include <utils/translation.h>
 
 #define NOAA_HRPT_VFO_SR 3000000.0f
 #define NOAA_HRPT_VFO_BW 2000000.0f
@@ -215,10 +216,10 @@ public:
 
         if (showWindow) {
             gui::mainWindow.lockWaterfallControls = true;
-            ImGui::Begin("NOAA HRPT Decoder");
+            ImGui::Begin(trans::tr("NOAA HRPT Decoder"));
             ImGui::BeginTabBar("NOAAHRPTTabs");
 
-            if (ImGui::BeginTabItem("AVHRR RGB(221)")) {
+            if (ImGui::BeginTabItem(trans::tr("AVHRR RGB(221)"))) {
                 ImGui::BeginChild("AVHRRRGBChild");
                 ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
                 avhrrRGBImage.draw();
@@ -227,7 +228,7 @@ public:
                 ImGui::EndTabItem();
             }
 
-            if (ImGui::BeginTabItem("AVHRR 1")) {
+            if (ImGui::BeginTabItem(trans::tr("AVHRR 1"))) {
                 ImGui::BeginChild("AVHRR1Child");
                 ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
                 avhrr1Image.draw();
@@ -236,7 +237,7 @@ public:
                 ImGui::EndTabItem();
             }
 
-            if (ImGui::BeginTabItem("AVHRR 2")) {
+            if (ImGui::BeginTabItem(trans::tr("AVHRR 2"))) {
                 ImGui::BeginChild("AVHRR2Child");
                 ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
                 avhrr2Image.draw();
@@ -245,7 +246,7 @@ public:
                 ImGui::EndTabItem();
             }
 
-            if (ImGui::BeginTabItem("AVHRR 3")) {
+            if (ImGui::BeginTabItem(trans::tr("AVHRR 3"))) {
                 ImGui::BeginChild("AVHRR3Child");
                 ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
                 avhrr3Image.draw();
@@ -254,7 +255,7 @@ public:
                 ImGui::EndTabItem();
             }
 
-            if (ImGui::BeginTabItem("AVHRR 4")) {
+            if (ImGui::BeginTabItem(trans::tr("AVHRR 4"))) {
                 ImGui::BeginChild("AVHRR4Child");
                 ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
                 avhrr4Image.draw();
@@ -263,7 +264,7 @@ public:
                 ImGui::EndTabItem();
             }
 
-            if (ImGui::BeginTabItem("AVHRR 5")) {
+            if (ImGui::BeginTabItem(trans::tr("AVHRR 5"))) {
                 ImGui::BeginChild("AVHRR5Child");
                 ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
                 avhrr5Image.draw();
@@ -272,7 +273,7 @@ public:
                 ImGui::EndTabItem();
             }
 
-            if (ImGui::BeginTabItem("HIRS")) {
+            if (ImGui::BeginTabItem(trans::tr("HIRS"))) {
                 ImGui::BeginChild("HIRSChild");
 
                 ImGui::EndChild();
@@ -283,7 +284,7 @@ public:
             ImGui::End();
         }
 
-        ImGui::Checkbox("Show Image", &showWindow);
+        ImGui::Checkbox(trans::tr("Show Image"), &showWindow);
     };
 
 private:

@@ -15,6 +15,7 @@
 #include <gui/widgets/constellation_diagram.h>
 
 #include <fstream>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -148,14 +149,14 @@ private:
             }
         }
 
-        if (ImGui::Checkbox(CONCAT("Broken modulation##meteor_rec", _this->name), &_this->brokenModulation)) {
+        if (ImGui::Checkbox(CONCAT(trans::tr("Broken modulation##meteor_rec"), _this->name), &_this->brokenModulation)) {
             _this->demod.setBrokenModulation(_this->brokenModulation);
             config.acquire();
             config.conf[_this->name]["brokenModulation"] = _this->brokenModulation;
             config.release(true);
         }
 
-        if (ImGui::Checkbox(CONCAT("OQPSK##oqpsk", _this->name), &_this->oqpsk)) {
+        if (ImGui::Checkbox(CONCAT(trans::tr("OQPSK##oqpsk"), _this->name), &_this->oqpsk)) {
             _this->demod.setOQPSK(_this->oqpsk);
             config.acquire();
             config.conf[_this->name]["oqpsk"] = _this->oqpsk;
@@ -165,16 +166,16 @@ private:
         if (!_this->folderSelect.pathIsValid() && _this->enabled) { style::beginDisabled(); }
 
         if (_this->recording) {
-            if (ImGui::Button(CONCAT("Stop##meteor_rec_", _this->name), ImVec2(menuWidth, 0))) {
+            if (ImGui::Button(CONCAT(trans::tr("Stop##meteor_rec_"), _this->name), ImVec2(menuWidth, 0))) {
                 _this->stopRecording();
             }
-            ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "Recording %.2fMB", (float)_this->dataWritten / 1000000.0f);
+            ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f),trans::tr("Recording %.2fMB"), (float)_this->dataWritten / 1000000.0f);
         }
         else {
-            if (ImGui::Button(CONCAT("Record##meteor_rec_", _this->name), ImVec2(menuWidth, 0))) {
+            if (ImGui::Button(CONCAT(trans::tr("Record##meteor_rec_"), _this->name), ImVec2(menuWidth, 0))) {
                 _this->startRecording();
             }
-            ImGui::TextUnformatted("Idle --.--MB");
+            ImGui::TextUnformatted(trans::tr("Idle --.--MB"));
         }
 
         if (!_this->folderSelect.pathIsValid() && _this->enabled) { style::endDisabled(); }

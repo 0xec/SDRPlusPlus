@@ -7,6 +7,7 @@
 #include <utils/optionlist.h>
 #include <htra_api.h>
 #include <atomic>
+#include <utils/translation.h>
 
 SDRPP_MOD_INFO{
     /* Name:            */ "harogic_source",
@@ -306,13 +307,13 @@ private:
 
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##_harogic_dev_sel_", _this->name), &_this->devId, _this->devices.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_harogic_dev_sel_"), _this->name), &_this->devId, _this->devices.txt)) {
             _this->select(_this->devices.key(_this->devId));
             core::setInputSampleRate(_this->sampleRate);
             // TODO: Save
         }
 
-        if (SmGui::Combo(CONCAT("##_harogic_sr_sel_", _this->name), &_this->srId, _this->samplerates.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_harogic_sr_sel_"), _this->name), &_this->srId, _this->samplerates.txt)) {
             _this->sampleRate = _this->samplerates.value(_this->srId);
             core::setInputSampleRate(_this->sampleRate);
             // TODO: Save
@@ -321,7 +322,7 @@ private:
         SmGui::SameLine();
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Button(CONCAT("Refresh##_harogic_refr_", _this->name))) {
+        if (SmGui::Button(CONCAT(trans::tr("Refresh##_harogic_refr_"), _this->name))) {
             _this->refresh();
             _this->select(_this->selectedSerial);
             core::setInputSampleRate(_this->sampleRate);
@@ -329,9 +330,9 @@ private:
 
         if (_this->running) { SmGui::EndDisabled(); }
 
-        SmGui::LeftLabel("RX Port");
+        SmGui::LeftLabel(trans::tr("RX Port"));
         SmGui::FillWidth();
-        if (SmGui::Combo(CONCAT("##_harogic_port_", _this->name), &_this->portId, _this->rxPorts.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_harogic_port_"), _this->name), &_this->portId, _this->rxPorts.txt)) {
             if (_this->running) {
                 _this->profile.RxPort = _this->rxPorts.value(_this->portId);
                 _this->applyProfile();
@@ -339,9 +340,9 @@ private:
             // TODO: Save
         }
 
-        SmGui::LeftLabel("LO Mode");
+        SmGui::LeftLabel(trans::tr("LO Mode"));
         SmGui::FillWidth();
-        if (SmGui::Combo(CONCAT("##_lo_mode_", _this->name), &_this->loModeId, _this->loModes.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_lo_mode_"), _this->name), &_this->loModeId, _this->loModes.txt)) {
             if (_this->running) {
                 _this->profile.LOOptimization = _this->loModes.value(_this->loModeId);
                 _this->applyProfile();
@@ -349,9 +350,9 @@ private:
             // TODO: Save
         }
 
-        SmGui::LeftLabel("Gain Mode");
+        SmGui::LeftLabel(trans::tr("Gain Mode"));
         SmGui::FillWidth();
-        if (SmGui::Combo(CONCAT("##_harogic_gain_mode_", _this->name), &_this->gainStratId, _this->gainStategies.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_harogic_gain_mode_"), _this->name), &_this->gainStratId, _this->gainStategies.txt)) {
             if (_this->running) {
                 _this->profile.GainStrategy = _this->gainStategies.value(_this->gainStratId);
                 _this->applyProfile();
@@ -359,9 +360,9 @@ private:
             // TODO: Save
         }
 
-        SmGui::LeftLabel("Preamp Mode");
+        SmGui::LeftLabel(trans::tr("Preamp Mode"));
         SmGui::FillWidth();
-        if (SmGui::Combo(CONCAT("##_harogic_preamp_mode_", _this->name), &_this->preampModeId, _this->preampModes.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_harogic_preamp_mode_"), _this->name), &_this->preampModeId, _this->preampModes.txt)) {
             if (_this->running) {
                 _this->profile.Preamplifier = _this->preampModes.value(_this->preampModeId);
                 _this->applyProfile();
@@ -369,9 +370,9 @@ private:
             // TODO: Save
         }
 
-        SmGui::LeftLabel("Reference");
+        SmGui::LeftLabel(trans::tr("Reference"));
         SmGui::FillWidth();
-        if (SmGui::SliderInt(CONCAT("##_harogic_ref_", _this->name), &_this->refLvl, _this->minRef, _this->maxRef)) {
+        if (SmGui::SliderInt(CONCAT(trans::tr("##_harogic_ref_"), _this->name), &_this->refLvl, _this->minRef, _this->maxRef)) {
             if (_this->running) {
                 _this->profile.RefLevel_dBm = _this->refLvl;
                 _this->applyProfile();
@@ -379,7 +380,7 @@ private:
             // TODO: Save
         }
 
-        if (SmGui::Checkbox(CONCAT("IF AGC##_harogic_if_agc_", _this->name), &_this->ifAgc)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("IF AGC##_harogic_if_agc_"), _this->name), &_this->ifAgc)) {
             if (_this->running) {
                 _this->profile.EnableIFAGC = _this->ifAgc;
                 _this->applyProfile();

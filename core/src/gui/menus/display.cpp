@@ -8,6 +8,12 @@
 #include <signal_path/signal_path.h>
 #include <gui/style.h>
 #include <utils/optionlist.h>
+#include <utils/translation.h>
+#include <json.hpp>
+#include <filesystem>
+#include <fstream>
+#include <algorithm>
+#include <backend.h>
 #include <algorithm>
 
 namespace displaymenu {
@@ -21,7 +27,7 @@ namespace displaymenu {
     int fftRate = 20;
     int fftSizeId = 0;
     int uiScaleId = 0;
-    bool restartRequired = false;
+    bool uiScaleAuto = false;
     bool fftHold = false;
     int fftHoldSpeed = 60;
     bool fftSmoothing = false;
@@ -31,6 +37,12 @@ namespace displaymenu {
 
     OptionList<int, int> fftSizes;
     OptionList<float, float> uiScales;
+
+    // UI language (code + display name), switched in the Display menu
+    std::vector<std::pair<std::string, std::string>> languages;
+    std::string languageNamesTxt;
+    int languageId = 0;
+    bool languageRestartRequired = false;
 
     const IQFrontEnd::FFTWindow fftWindowList[] = {
         IQFrontEnd::FFTWindow::RECTANGULAR,
@@ -43,6 +55,8 @@ namespace displaymenu {
         gui::waterfall.setFFTSmoothingSpeed(std::min<float>((float)fftSmoothingSpeed / (float)(fftRate * 10.0f), 1.0f));
         gui::waterfall.setSNRSmoothingSpeed(std::min<float>((float)snrSmoothingSpeed / (float)(fftRate * 10.0f), 1.0f));
     }
+
+    void initLanguages();
 
     void init() {
         // Define FFT sizes
@@ -105,11 +119,82 @@ namespace displaymenu {
         updateFFTSpeeds();
 
         // Define and load UI scales
+        uiScales.define(0.0f, "Auto", 0.0f);
         uiScales.define(1.0f, "100%", 1.0f);
+        uiScales.define(1.25f, "125%", 1.25f);
+        uiScales.define(1.5f, "150%", 1.5f);
+        uiScales.define(1.75f, "175%", 1.75f);
         uiScales.define(2.0f, "200%", 2.0f);
+        uiScales.define(2.5f, "250%", 2.5f);
         uiScales.define(3.0f, "300%", 3.0f);
         uiScales.define(4.0f, "400%", 4.0f);
-        uiScaleId = uiScales.valueId(style::uiScale);
+
+        // 0 = Auto, resolved from the current monitor/window DPI
+        std::string scaleMode = core::configManager.conf["uiScaleMode"];
+        float userScale = core::configManager.conf["uiScale"];
+        uiScaleAuto = (scaleMode == "auto");
+        if (uiScaleAuto) {
+            uiScaleId = 0;
+        }
+        else if (uiScales.valueExists(userScale)) {
+            uiScaleId = uiScales.valueId(userScale);
+        }
+else {
+            uiScaleId = 1;
+        }
+
+        initLanguages();
+    }
+
+    // Scan res/lang/*.json for available translations.
+    // Each file may define a "__name__" entry with the language's native name.
+    void initLanguages() {
+        std::string resDir = core::configManager.conf["resourcesDirectory"];
+        resDir = std::filesystem::absolute(resDir).string();
+
+        languages.clear();
+        languageNamesTxt.clear();
+
+        std::string langDir = resDir + "/lang";
+        if (std::filesystem::is_directory(langDir)) {
+            for (const auto& entry : std::filesystem::directory_iterator(langDir)) {
+                if (entry.path().extension().generic_string() != ".json") { continue; }
+                std::string code = entry.path().stem().generic_string();
+                if (code == "en") { continue; }
+                std::string name = code;
+                try {
+                    std::ifstream file(entry.path().string().c_str());
+                    json data;
+                    file >> data;
+                    file.close();
+                    if (data.contains("__name__") && data["__name__"].is_string()) {
+                        name = data["__name__"];
+                    }
+                }
+                catch (std::exception&) {
+                    // Keep the language code as name
+                }
+                languages.push_back({ code, name });
+            }
+        }
+
+        // English is always available and last
+        std::sort(languages.begin(), languages.end());
+        languages.push_back({ "en", "English" });
+
+        for (auto const& [_code, _name] : languages) {
+            languageNamesTxt += _name;
+            languageNamesTxt += '\0';
+        }
+
+        std::string currentLanguage = core::configManager.conf["language"];
+        languageId = (int)languages.size() - 1;
+        for (int i = 0; i < (int)languages.size(); i++) {
+            if (languages[i].first == currentLanguage) {
+                languageId = i;
+                break;
+            }
+        }
     }
 
     void setWaterfallShown(bool shown) {
@@ -128,24 +213,24 @@ namespace displaymenu {
 
     void draw(void* ctx) {
         float menuWidth = ImGui::GetContentRegionAvail().x;
-        if (ImGui::Checkbox("Show Waterfall##_sdrpp", &showWaterfall)) {
+        if (ImGui::Checkbox(trans::tr("Show Waterfall##_sdrpp"), &showWaterfall)) {
             setWaterfallShown(showWaterfall);
         }
 
-        if (ImGui::Checkbox("Full Waterfall Update##_sdrpp", &fullWaterfallUpdate)) {
+        if (ImGui::Checkbox(trans::tr("Full Waterfall Update##_sdrpp"), &fullWaterfallUpdate)) {
             gui::waterfall.setFullWaterfallUpdate(fullWaterfallUpdate);
             core::configManager.acquire();
             core::configManager.conf["fullWaterfallUpdate"] = fullWaterfallUpdate;
             core::configManager.release(true);
         }
 
-        if (ImGui::Checkbox("Lock Menu Order##_sdrpp", &gui::menu.locked)) {
+        if (ImGui::Checkbox(trans::tr("Lock Menu Order##_sdrpp"), &gui::menu.locked)) {
             core::configManager.acquire();
             core::configManager.conf["lockMenuOrder"] = gui::menu.locked;
             core::configManager.release(true);
         }
 
-        if (ImGui::Checkbox("FFT Hold##_sdrpp", &fftHold)) {
+        if (ImGui::Checkbox(trans::tr("FFT Hold##_sdrpp"), &fftHold)) {
             gui::waterfall.setFFTHold(fftHold);
             core::configManager.acquire();
             core::configManager.conf["fftHold"] = fftHold;
@@ -160,7 +245,7 @@ namespace displaymenu {
             core::configManager.release(true);
         }
 
-        if (ImGui::Checkbox("FFT Smoothing##_sdrpp", &fftSmoothing)) {
+        if (ImGui::Checkbox(trans::tr("FFT Smoothing##_sdrpp"), &fftSmoothing)) {
             gui::waterfall.setFFTSmoothing(fftSmoothing);
             core::configManager.acquire();
             core::configManager.conf["fftSmoothing"] = fftSmoothing;
@@ -176,7 +261,7 @@ namespace displaymenu {
             core::configManager.release(true);
         }
 
-        if (ImGui::Checkbox("SNR Smoothing##_sdrpp", &snrSmoothing)) {
+        if (ImGui::Checkbox(trans::tr("SNR Smoothing##_sdrpp"), &snrSmoothing)) {
             gui::waterfall.setSNRSmoothing(snrSmoothing);
             core::configManager.acquire();
             core::configManager.conf["snrSmoothing"] = snrSmoothing;
@@ -192,16 +277,35 @@ namespace displaymenu {
             core::configManager.release(true);
         }
 
-        ImGui::LeftLabel("High-DPI Scaling");
+ImGui::LeftLabel(trans::tr("Language"));
         ImGui::FillWidth();
-        if (ImGui::Combo("##sdrpp_ui_scale", &uiScaleId, uiScales.txt)) {
+        if (ImGui::Combo("##sdrpp_language", &languageId, languageNamesTxt.c_str())) {
             core::configManager.acquire();
-            core::configManager.conf["uiScale"] = uiScales[uiScaleId];
+            core::configManager.conf["language"] = languages[languageId].first;
             core::configManager.release(true);
-            restartRequired = true;
+            languageRestartRequired = true;
         }
 
-        ImGui::LeftLabel("FFT Framerate");
+        ImGui::LeftLabel(trans::tr("High-DPI Scaling"));
+        ImGui::FillWidth();
+        if (ImGui::Combo("##sdrpp_ui_scale", &uiScaleId, uiScales.txt)) {
+            uiScaleAuto = (uiScaleId == 0);
+            float userScale = uiScales[uiScaleId];
+
+            // Save the new setting
+            core::configManager.acquire();
+            core::configManager.conf["uiScaleMode"] = uiScaleAuto ? "auto" : "manual";
+            if (!uiScaleAuto) { core::configManager.conf["uiScale"] = userScale; }
+            core::configManager.release(true);
+
+            // Apply immediately (processed at the start of the next frame)
+            float newScale = uiScaleAuto ? backend::getAutoUiScale() : userScale;
+            style::requestScale(newScale, style::fontScale);
+        }
+        if (uiScaleAuto) {
+            ImGui::TextDisabled(trans::tr("Auto scale: %.0f%%"), style::uiScale * 100.0f);
+        }
+        ImGui::LeftLabel(trans::tr("FFT Framerate"));
         ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
         if (ImGui::InputInt("##sdrpp_fft_rate", &fftRate, 1, 10)) {
             fftRate = std::max<int>(1, fftRate);
@@ -212,7 +316,7 @@ namespace displaymenu {
             core::configManager.release(true);
         }
 
-        ImGui::LeftLabel("FFT Size");
+        ImGui::LeftLabel(trans::tr("FFT Size"));
         ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
         if (ImGui::Combo("##sdrpp_fft_size", &fftSizeId, fftSizes.txt)) {
             sigpath::iqFrontEnd.setFFTSize(fftSizes.value(fftSizeId));
@@ -221,9 +325,9 @@ namespace displaymenu {
             core::configManager.release(true);
         }
 
-        ImGui::LeftLabel("FFT Window");
+        ImGui::LeftLabel(trans::tr("FFT Window"));
         ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
-        if (ImGui::Combo("##sdrpp_fft_window", &selectedWindow, "Rectangular\0Blackman\0Nuttall\0")) {
+        if (ImGui::Combo("##sdrpp_fft_window", &selectedWindow,trans::trList("Rectangular\0Blackman\0Nuttall\0"))) {
             sigpath::iqFrontEnd.setFFTWindow(fftWindowList[selectedWindow]);
             core::configManager.acquire();
             core::configManager.conf["fftWindow"] = selectedWindow;
@@ -231,7 +335,7 @@ namespace displaymenu {
         }
 
         if (colorMapNames.size() > 0) {
-            ImGui::LeftLabel("Color Map");
+            ImGui::LeftLabel(trans::tr("Color Map"));
             ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
             if (ImGui::Combo("##_sdrpp_color_map_sel", &colorMapId, colorMapNamesTxt.c_str())) {
                 colormaps::Map map = colormaps::maps[colorMapNames[colorMapId]];
@@ -241,11 +345,12 @@ namespace displaymenu {
                 core::configManager.release(true);
                 colorMapAuthor = map.author;
             }
-            ImGui::Text("Color map Author: %s", colorMapAuthor.c_str());
+            ImGui::Text(trans::tr("Color map Author: %s"), colorMapAuthor.c_str());
         }
 
-        if (restartRequired) {
-            ImGui::TextColored(ImVec4(1.0f, 1.0f, 0.0f, 1.0f), "Restart required.");
+        if (languageRestartRequired) {
+            ImGui::TextColored(ImVec4(1.0f, 1.0f, 0.0f, 1.0f), trans::tr("Restart required."));
         }
     }
+
 }

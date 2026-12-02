@@ -10,6 +10,7 @@
 #include <config.h>
 #include <cctype>
 #include <radio_interface.h>
+#include <utils/translation.h>
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
 #define MAX_COMMAND_LENGTH 8192
@@ -111,25 +112,25 @@ private:
         bool listening = (_this->listener && _this->listener->isListening());
 
         if (listening) { style::beginDisabled(); }
-        if (ImGui::InputText(CONCAT("##_rigctl_srv_host_", _this->name), _this->hostname, 1023)) {
+        if (ImGui::InputText(CONCAT(trans::tr("##_rigctl_srv_host_"), _this->name), _this->hostname, 1023)) {
             config.acquire();
             config.conf[_this->name]["host"] = std::string(_this->hostname);
             config.release(true);
         }
         ImGui::SameLine();
         ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
-        if (ImGui::InputInt(CONCAT("##_rigctl_srv_port_", _this->name), &_this->port, 0, 0)) {
+        if (ImGui::InputInt(CONCAT(trans::tr("##_rigctl_srv_port_"), _this->name), &_this->port, 0, 0)) {
             config.acquire();
             config.conf[_this->name]["port"] = _this->port;
             config.release(true);
         }
         if (listening) { style::endDisabled(); }
 
-        ImGui::LeftLabel("Controlled VFO");
+        ImGui::LeftLabel(trans::tr("Controlled VFO"));
         ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
         {
             std::lock_guard lck(_this->vfoMtx);
-            if (ImGui::Combo(CONCAT("##_rigctl_srv_vfo_", _this->name), &_this->vfoId, _this->vfoNamesTxt.c_str())) {
+            if (ImGui::Combo(CONCAT(trans::tr("##_rigctl_srv_vfo_"), _this->name), &_this->vfoId, _this->vfoNamesTxt.c_str())) {
                 _this->selectVfoByName(_this->vfoNames[_this->vfoId], false);
                 if (!_this->selectedVfo.empty()) {
                     config.acquire();
@@ -139,11 +140,11 @@ private:
             }
         }
 
-        ImGui::LeftLabel("Controlled Recorder");
+        ImGui::LeftLabel(trans::tr("Controlled Recorder"));
         ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
         {
             std::lock_guard lck(_this->vfoMtx);
-            if (ImGui::Combo(CONCAT("##_rigctl_srv_rec_", _this->name), &_this->recorderId, _this->recorderNamesTxt.c_str())) {
+            if (ImGui::Combo(CONCAT(trans::tr("##_rigctl_srv_rec_"), _this->name), &_this->recorderId, _this->recorderNamesTxt.c_str())) {
                 _this->selectRecorderByName(_this->recorderNames[_this->recorderId], false);
                 if (!_this->selectedRecorder.empty()) {
                     config.acquire();
@@ -153,45 +154,45 @@ private:
             }
         }
 
-        ImGui::BeginTable(CONCAT("Stop##_rigctl_srv_tbl_", _this->name), 2);
+        ImGui::BeginTable(CONCAT(trans::tr("Stop##_rigctl_srv_tbl_"), _this->name), 2);
         ImGui::TableNextRow();
         ImGui::TableSetColumnIndex(0);
-        if (ImGui::Checkbox(CONCAT("Tuning##_rigctl_srv_tune_ena_", _this->name), &_this->tuningEnabled)) {
+        if (ImGui::Checkbox(CONCAT(trans::tr("Tuning##_rigctl_srv_tune_ena_"), _this->name), &_this->tuningEnabled)) {
             config.acquire();
             config.conf[_this->name]["tuning"] = _this->tuningEnabled;
             config.release(true);
         }
         ImGui::TableSetColumnIndex(1);
-        if (ImGui::Checkbox(CONCAT("Recording##_rigctl_srv_tune_ena_", _this->name), &_this->recordingEnabled)) {
+        if (ImGui::Checkbox(CONCAT(trans::tr("Recording##_rigctl_srv_tune_ena_"), _this->name), &_this->recordingEnabled)) {
             config.acquire();
             config.conf[_this->name]["recording"] = _this->recordingEnabled;
             config.release(true);
         }
         ImGui::EndTable();
 
-        if (ImGui::Checkbox(CONCAT("Listen on startup##_rigctl_srv_auto_lst_", _this->name), &_this->autoStart)) {
+        if (ImGui::Checkbox(CONCAT(trans::tr("Listen on startup##_rigctl_srv_auto_lst_"), _this->name), &_this->autoStart)) {
             config.acquire();
             config.conf[_this->name]["autoStart"] = _this->autoStart;
             config.release(true);
         }
 
-        if (listening && ImGui::Button(CONCAT("Stop##_rigctl_srv_stop_", _this->name), ImVec2(menuWidth, 0))) {
+        if (listening && ImGui::Button(CONCAT(trans::tr("Stop##_rigctl_srv_stop_"), _this->name), ImVec2(menuWidth, 0))) {
             _this->stopServer();
         }
-        else if (!listening && ImGui::Button(CONCAT("Start##_rigctl_srv_stop_", _this->name), ImVec2(menuWidth, 0))) {
+        else if (!listening && ImGui::Button(CONCAT(trans::tr("Start##_rigctl_srv_stop_"), _this->name), ImVec2(menuWidth, 0))) {
             _this->startServer();
         }
 
-        ImGui::TextUnformatted("Status:");
+        ImGui::TextUnformatted(trans::tr("Status:"));
         ImGui::SameLine();
         if (_this->client && _this->client->isOpen()) {
-            ImGui::TextColored(ImVec4(0.0, 1.0, 0.0, 1.0), "Connected");
+            ImGui::TextColored(ImVec4(0.0, 1.0, 0.0, 1.0),trans::tr("Connected"));
         }
         else if (listening) {
-            ImGui::TextColored(ImVec4(1.0, 1.0, 0.0, 1.0), "Listening");
+            ImGui::TextColored(ImVec4(1.0, 1.0, 0.0, 1.0),trans::tr("Listening"));
         }
         else {
-            ImGui::TextUnformatted("Idle");
+            ImGui::TextUnformatted(trans::tr("Idle"));
         }
     }
 

@@ -12,6 +12,7 @@
 #include <gui/tuner.h>
 #include <algorithm>
 #include <stdexcept>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -148,7 +149,7 @@ private:
             }
         }
 
-        ImGui::Checkbox("Float32 Mode##_file_source", &_this->float32Mode);
+        ImGui::Checkbox(trans::tr("Float32 Mode##_file_source"), &_this->float32Mode);
     }
 
     static void worker(void* ctx) {

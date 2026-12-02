@@ -11,6 +11,7 @@
 #include <stb_image.h>
 #include <stb_image_resize.h>
 #include <gui/gui.h>
+#include <gui/style.h>
 
 namespace backend {
     const char* OPENGL_VERSIONS_GLSL[] = {
@@ -60,6 +61,65 @@ namespace backend {
         else {
             maximized = false;
         }
+    }
+
+    // Set when the window's content scale changes (monitor switch, OS DPI change)
+    static bool dpiChanged = false;
+
+#if GLFW_VERSION_MAJOR > 3 || (GLFW_VERSION_MAJOR == 3 && GLFW_VERSION_MINOR >= 3)
+    static void content_scale_callback(GLFWwindow* win, float xscale, float yscale) {
+        // The scale is re-queried in the render loop once the change has been processed
+        (void)win;
+        (void)xscale;
+        (void)yscale;
+        dpiChanged = true;
+    }
+#endif
+
+    // Query the recommended UI and font scale of the window's current monitor.
+    // - uiScale:   scale of the UI itself (fonts are counter-scaled by fontScale)
+    // - fontScale: framebuffer pixels per UI unit (used to supersample the font atlas)
+    static void queryDpiScale(float& uiScale, float& fontScale) {
+        uiScale = 1.0f;
+        fontScale = 1.0f;
+
+        // Some platforms (macOS retina, Wayland) already expose the window in
+        // logical units and scale the framebuffer, in which case the UI must not
+        // be scaled up again.
+        int fbWidth, fbHeight, winWidth, winHeight;
+        glfwGetFramebufferSize(window, &fbWidth, &fbHeight);
+        glfwGetWindowSize(window, &winWidth, &winHeight);
+        if (winWidth > 0 && winHeight > 0 && fbWidth > 0 && fbHeight > 0) {
+            float xScale = (float)fbWidth / (float)winWidth;
+            float yScale = (float)fbHeight / (float)winHeight;
+            fontScale = (xScale + yScale) / 2.0f;
+            if (fontScale < 0.25f) { fontScale = 1.0f; }
+        }
+
+#if GLFW_VERSION_MAJOR > 3 || (GLFW_VERSION_MAJOR == 3 && GLFW_VERSION_MINOR >= 3)
+        float contentScale = 1.0f;
+        glfwGetWindowContentScale(window, &contentScale, NULL);
+        uiScale = contentScale / fontScale;
+#else
+        // Content scale API not available, default to the previous behavior (100% UI)
+        uiScale = 1.0f;
+#endif
+        if (uiScale < 0.5f) { uiScale = 0.5f; }
+        if (uiScale > 4.0f) { uiScale = 4.0f; }
+    }
+
+    // Re-resolve the UI scale based on the current config and window DPI.
+    // The change is queued and applied at the start of the next frame.
+    static void refreshUiScale() {
+        float autoUiScale, fontScale;
+        queryDpiScale(autoUiScale, fontScale);
+
+        core::configManager.acquire();
+        std::string mode = core::configManager.conf["uiScaleMode"];
+        float userScale = core::configManager.conf["uiScale"];
+        core::configManager.release();
+
+        style::requestScale((mode == "auto") ? autoUiScale : userScale, fontScale);
     }
 
     int init(std::string resDir) {
@@ -117,6 +177,22 @@ namespace backend {
 
     #endif
 
+        // Resolve the UI scale for high-DPI displays before fonts are loaded
+        {
+            float autoUiScale, fontScale;
+            queryDpiScale(autoUiScale, fontScale);
+            style::fontScale = fontScale;
+
+            core::configManager.acquire();
+            std::string mode = core::configManager.conf["uiScaleMode"];
+            core::configManager.release();
+
+            if (mode == "auto") {
+                style::uiScale = autoUiScale;
+            }
+            flog::info("High-DPI scaling: UI scale {0}x, font scale {1}x", style::uiScale, style::fontScale);
+        }
+
         // Load app icon
         if (!std::filesystem::is_regular_file(resDir + "/icons/sdrpp.png")) {
             flog::error("Icon file '{0}' doesn't exist!", resDir + "/icons/sdrpp.png");
@@ -165,6 +241,11 @@ namespace backend {
         }
 
         glfwSetWindowMaximizeCallback(window, maximized_callback);
+
+#if GLFW_VERSION_MAJOR > 3 || (GLFW_VERSION_MAJOR == 3 && GLFW_VERSION_MINOR >= 3)
+        // Track DPI changes while running (monitor switch, OS scaling change)
+        glfwSetWindowContentScaleCallback(window, content_scale_callback);
+#endif
     #endif
 
         // Setup Dear ImGui context
@@ -202,6 +283,10 @@ namespace backend {
     }
 
     void beginFrame() {
+        // Apply any queued UI scale change before starting the frame so the
+        // font atlas can be rebuilt safely
+        style::applyPendingScale();
+
         // Start the Dear ImGui frame
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
@@ -236,6 +321,12 @@ namespace backend {
         // Main loop
         while (!glfwWindowShouldClose(window)) {
             glfwPollEvents();
+
+            // Handle DPI changes (monitor switch, OS scaling change)
+            if (dpiChanged) {
+                dpiChanged = false;
+                refreshUiScale();
+            }
 
             beginFrame();
             
@@ -292,6 +383,12 @@ namespace backend {
         }
 
         return 0;
+    }
+
+    float getAutoUiScale() {
+        float uiScale, fontScale;
+        queryDpiScale(uiScale, fontScale);
+        return uiScale;
     }
 
     int end() {

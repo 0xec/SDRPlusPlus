@@ -9,6 +9,7 @@
 #include <sdrplay_api.h>
 #include <gui/smgui.h>
 #include <utils/optionlist.h>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -647,7 +648,7 @@ private:
 
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##sdrplay_dev", _this->name), &_this->devId, _this->devListTxt.c_str())) {
+        if (SmGui::Combo(CONCAT(trans::tr("##sdrplay_dev"), _this->name), &_this->devId, _this->devListTxt.c_str())) {
             _this->selectById(_this->devId);
             core::setInputSampleRate(_this->sampleRate);
             config.acquire();
@@ -656,7 +657,7 @@ private:
         }
 
         if (_this->ifModeId == 0) {
-            if (SmGui::Combo(CONCAT("##sdrplay_sr", _this->name), &_this->srId, _this->samplerates.txt)) {
+            if (SmGui::Combo(CONCAT(trans::tr("##sdrplay_sr"), _this->name), &_this->srId, _this->samplerates.txt)) {
                 _this->sampleRate = _this->samplerates[_this->srId];
                 if (_this->bandwidthId == 8) {
                     _this->bandwidth = preferedBandwidth[_this->srId];
@@ -670,15 +671,15 @@ private:
             SmGui::SameLine();
             SmGui::FillWidth();
             SmGui::ForceSync();
-            if (SmGui::Button(CONCAT("Refresh##sdrplay_refresh", _this->name))) {
+            if (SmGui::Button(CONCAT(trans::tr("Refresh##sdrplay_refresh"), _this->name))) {
                 _this->refresh();
                 _this->selectByName(_this->selectedName);
                 core::setInputSampleRate(_this->sampleRate);
             }
 
-            SmGui::LeftLabel("Bandwidth");
+            SmGui::LeftLabel(trans::tr("Bandwidth"));
             SmGui::FillWidth();
-            if (SmGui::Combo(CONCAT("##sdrplay_bw", _this->name), &_this->bandwidthId, _this->bandwidths.txt)) {
+            if (SmGui::Combo(CONCAT(trans::tr("##sdrplay_bw"), _this->name), &_this->bandwidthId, _this->bandwidths.txt)) {
                 _this->bandwidth = (_this->bandwidthId == 8) ? preferedBandwidth[_this->srId] : _this->bandwidths[_this->bandwidthId];
                 if (_this->running) {
                     _this->channelParams->tunerParams.bwType = _this->bandwidth;
@@ -692,16 +693,16 @@ private:
         else {
             SmGui::FillWidth();
             SmGui::ForceSync();
-            if (SmGui::Button(CONCAT("Refresh##sdrplay_refresh", _this->name))) {
+            if (SmGui::Button(CONCAT(trans::tr("Refresh##sdrplay_refresh"), _this->name))) {
                 _this->refresh();
                 _this->selectByName(_this->selectedName);
             }
         }
 
-        SmGui::LeftLabel("IF Mode");
+        SmGui::LeftLabel(trans::tr("IF Mode"));
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##sdrplay_ifmode", _this->name), &_this->ifModeId, ifModeTxt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##sdrplay_ifmode"), _this->name), &_this->ifModeId, ifModeTxt)) {
             if (_this->ifModeId != 0) {
                 _this->bandwidth = ifModes[_this->ifModeId].bw;
                 _this->sampleRate = ifModes[_this->ifModeId].effectiveSamplerate;
@@ -740,9 +741,9 @@ private:
         if (_this->running) { SmGui::EndDisabled(); }
 
         if (_this->selectedName != "") {
-            SmGui::LeftLabel("LNA Gain");
+            SmGui::LeftLabel(trans::tr("LNA Gain"));
             SmGui::FillWidth();
-            if (SmGui::SliderInt(CONCAT("##sdrplay_lna_gain", _this->name), &_this->lnaGain, _this->lnaSteps - 1, 0, SmGui::FMT_STR_NONE)) {
+            if (SmGui::SliderInt(CONCAT(trans::tr("##sdrplay_lna_gain"), _this->name), &_this->lnaGain, _this->lnaSteps - 1, 0, SmGui::FMT_STR_NONE)) {
                 if (_this->running) {
                     _this->channelParams->tunerParams.gain.LNAstate = _this->lnaGain;
                     sdrplay_api_Update(_this->openDev.dev, _this->openDev.tuner, sdrplay_api_Update_Tuner_Gr, sdrplay_api_Update_Ext1_None);
@@ -753,9 +754,9 @@ private:
             }
 
             if (_this->agc > 0) { SmGui::BeginDisabled(); }
-            SmGui::LeftLabel("IF Gain");
+            SmGui::LeftLabel(trans::tr("IF Gain"));
             SmGui::FillWidth();
-            if (SmGui::SliderInt(CONCAT("##sdrplay_gain", _this->name), &_this->gain, 59, 20, SmGui::FMT_STR_NONE)) {
+            if (SmGui::SliderInt(CONCAT(trans::tr("##sdrplay_gain"), _this->name), &_this->gain, 59, 20, SmGui::FMT_STR_NONE)) {
                 if (_this->running) {
                     _this->channelParams->tunerParams.gain.gRdB = _this->gain;
                     sdrplay_api_Update(_this->openDev.dev, _this->openDev.tuner, sdrplay_api_Update_Tuner_Gr, sdrplay_api_Update_Ext1_None);
@@ -797,7 +798,7 @@ private:
             }
 
             SmGui::ForceSync();
-            if (SmGui::Checkbox(CONCAT("IF AGC##sdrplay_agc", _this->name), &_this->agc)) {
+            if (SmGui::Checkbox(CONCAT(trans::tr("IF AGC##sdrplay_agc"), _this->name), &_this->agc)) {
                 if (_this->running) {
                     _this->channelParams->ctrlParams.agc.enable = _this->agc ? sdrplay_api_AGC_CTRL_EN : sdrplay_api_AGC_DISABLE;
                     if (_this->agc) {
@@ -821,7 +822,7 @@ private:
             SmGui::SameLine();
             SmGui::FillWidth();
             SmGui::ForceSync();
-            if (SmGui::Button(CONCAT("Parameters##sdrplay_agc_edit_btn", _this->name))) {
+            if (SmGui::Button(CONCAT(trans::tr("Parameters##sdrplay_agc_edit_btn"), _this->name))) {
                 _this->agcParamEdit = true;
                 _this->_agcAttack = _this->agcAttack;
                 _this->_agcDecay = _this->agcDecay;
@@ -854,7 +855,7 @@ private:
             }
         }
         else {
-            SmGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "No device available");
+            SmGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f),trans::tr("No device available"));
         }
     }
 
@@ -866,55 +867,55 @@ private:
             if (SmGui::BeginTable(("sdrplay_source_agc_param_tbl" + name).c_str(), 2)) {
                 SmGui::TableNextRow();
                 SmGui::TableSetColumnIndex(0);
-                SmGui::LeftLabel("Attack");
+                SmGui::LeftLabel(trans::tr("Attack"));
                 SmGui::TableSetColumnIndex(1);
                 SmGui::SetNextItemWidth(100);
-                SmGui::InputInt("ms##sdrplay_source_agc_attack", &_agcAttack);
+                SmGui::InputInt(trans::tr("ms##sdrplay_source_agc_attack"), &_agcAttack);
                 _agcAttack = std::clamp<int>(_agcAttack, 0, 65535);
 
                 SmGui::TableNextRow();
                 SmGui::TableSetColumnIndex(0);
-                SmGui::LeftLabel("Decay");
+                SmGui::LeftLabel(trans::tr("Decay"));
                 SmGui::TableSetColumnIndex(1);
                 SmGui::SetNextItemWidth(100);
-                SmGui::InputInt("ms##sdrplay_source_agc_decay", &_agcDecay);
+                SmGui::InputInt(trans::tr("ms##sdrplay_source_agc_decay"), &_agcDecay);
                 _agcDecay = std::clamp<int>(_agcDecay, 0, 65535);
 
                 SmGui::TableNextRow();
                 SmGui::TableSetColumnIndex(0);
-                SmGui::LeftLabel("Decay Delay");
+                SmGui::LeftLabel(trans::tr("Decay Delay"));
                 SmGui::TableSetColumnIndex(1);
                 SmGui::SetNextItemWidth(100);
-                SmGui::InputInt("ms##sdrplay_source_agc_decay_delay", &_agcDecayDelay);
+                SmGui::InputInt(trans::tr("ms##sdrplay_source_agc_decay_delay"), &_agcDecayDelay);
                 _agcDecayDelay = std::clamp<int>(_agcDecayDelay, 0, 65535);
 
                 SmGui::TableNextRow();
                 SmGui::TableSetColumnIndex(0);
-                SmGui::LeftLabel("Decay Threshold");
+                SmGui::LeftLabel(trans::tr("Decay Threshold"));
                 SmGui::TableSetColumnIndex(1);
                 SmGui::SetNextItemWidth(100);
-                SmGui::InputInt("dB##sdrplay_source_agc_decay_thresh", &_agcDecayThreshold);
+                SmGui::InputInt(trans::tr("dB##sdrplay_source_agc_decay_thresh"), &_agcDecayThreshold);
                 _agcDecayThreshold = std::clamp<int>(_agcDecayThreshold, 0, 100);
 
                 SmGui::TableNextRow();
                 SmGui::TableSetColumnIndex(0);
-                SmGui::LeftLabel("Setpoint");
+                SmGui::LeftLabel(trans::tr("Setpoint"));
                 SmGui::TableSetColumnIndex(1);
                 SmGui::SetNextItemWidth(100);
-                SmGui::InputInt("dBFS##sdrplay_source_agc_setpoint", &_agcSetPoint);
+                SmGui::InputInt(trans::tr("dBFS##sdrplay_source_agc_setpoint"), &_agcSetPoint);
                 _agcSetPoint = std::clamp<int>(_agcSetPoint, -60, -20);
 
                 SmGui::EndTable();
             }
 
             SmGui::ForceSync();
-            if (SmGui::Button(" Apply ")) {
+            if (SmGui::Button(trans::tr(" Apply "))) {
                 open = false;
                 valid = true;
             }
             SmGui::SameLine();
             SmGui::ForceSync();
-            if (SmGui::Button("Cancel")) {
+            if (SmGui::Button(trans::tr("Cancel"))) {
                 open = false;
                 valid = false;
             }
@@ -928,7 +929,7 @@ private:
     }
 
     void RSP1AMenu() {
-        if (SmGui::Checkbox(CONCAT("FM/MW Notch##sdrplay_rsp1a_fmmwnotch", name), &rsp1a_fmmwNotch)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("FM/MW Notch##sdrplay_rsp1a_fmmwnotch"), name), &rsp1a_fmmwNotch)) {
             if (running) {
                 openDevParams->devParams->rsp1aParams.rfNotchEnable = rsp1a_fmmwNotch;
                 sdrplay_api_Update(openDev.dev, openDev.tuner, sdrplay_api_Update_Rsp1a_RfNotchControl, sdrplay_api_Update_Ext1_None);
@@ -937,7 +938,7 @@ private:
             config.conf["devices"][selectedName]["fmmwNotch"] = rsp1a_fmmwNotch;
             config.release(true);
         }
-        if (SmGui::Checkbox(CONCAT("DAB Notch##sdrplay_rsp1a_dabnotch", name), &rsp1a_dabNotch)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("DAB Notch##sdrplay_rsp1a_dabnotch"), name), &rsp1a_dabNotch)) {
             if (running) {
                 openDevParams->devParams->rsp1aParams.rfDabNotchEnable = rsp1a_dabNotch;
                 sdrplay_api_Update(openDev.dev, openDev.tuner, sdrplay_api_Update_Rsp1a_RfDabNotchControl, sdrplay_api_Update_Ext1_None);
@@ -946,7 +947,7 @@ private:
             config.conf["devices"][selectedName]["dabNotch"] = rsp1a_dabNotch;
             config.release(true);
         }
-        if (SmGui::Checkbox(CONCAT("Bias-T##sdrplay_rsp1a_biast", name), &rsp1a_biasT)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("Bias-T##sdrplay_rsp1a_biast"), name), &rsp1a_biasT)) {
             if (running) {
                 channelParams->rsp1aTunerParams.biasTEnable = rsp1a_biasT;
                 sdrplay_api_Update(openDev.dev, openDev.tuner, sdrplay_api_Update_Rsp1a_BiasTControl, sdrplay_api_Update_Ext1_None);
@@ -958,10 +959,10 @@ private:
     }
 
     void RSP2Menu() {
-        SmGui::LeftLabel("Antenna");
+        SmGui::LeftLabel(trans::tr("Antenna"));
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##sdrplay_rsp2_ant", name), &rsp2_antennaPort, rsp2_antennaPortsTxt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##sdrplay_rsp2_ant"), name), &rsp2_antennaPort, rsp2_antennaPortsTxt)) {
             if (running) {
                 channelParams->rsp2TunerParams.antennaSel = rsp2_antennaPorts[rsp2_antennaPort];
                 channelParams->rsp2TunerParams.amPortSel = (rsp2_antennaPort == 2) ? sdrplay_api_Rsp2_AMPORT_1 : sdrplay_api_Rsp2_AMPORT_2;
@@ -975,7 +976,7 @@ private:
 
         // The notch is only available on the 50Ohm ports
         if (rsp2_antennaPort != 2) {
-            if (SmGui::Checkbox(CONCAT("MW/FM Notch##sdrplay_rsp2_fmmwnotch", name), &rsp2_fmmwNotch)) {
+            if (SmGui::Checkbox(CONCAT(trans::tr("MW/FM Notch##sdrplay_rsp2_fmmwnotch"), name), &rsp2_fmmwNotch)) {
                 if (running) {
                     channelParams->rsp2TunerParams.rfNotchEnable = rsp2_fmmwNotch;
                     sdrplay_api_Update(openDev.dev, openDev.tuner, sdrplay_api_Update_Rsp2_RfNotchControl, sdrplay_api_Update_Ext1_None);
@@ -988,11 +989,11 @@ private:
         else {
             style::beginDisabled();
             bool dummy = false;
-            SmGui::Checkbox(CONCAT("MW/FM Notch##sdrplay_rsp2_fmmwnotch", name), &dummy);
+            SmGui::Checkbox(CONCAT(trans::tr("MW/FM Notch##sdrplay_rsp2_fmmwnotch"), name), &dummy);
             style::endDisabled();
         }
         
-        if (SmGui::Checkbox(CONCAT("Bias-T##sdrplay_rsp2_biast", name), &rsp2_biasT)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("Bias-T##sdrplay_rsp2_biast"), name), &rsp2_biasT)) {
             if (running) {
                 channelParams->rsp2TunerParams.biasTEnable = rsp2_biasT;
                 sdrplay_api_Update(openDev.dev, openDev.tuner, sdrplay_api_Update_Rsp2_BiasTControl, sdrplay_api_Update_Ext1_None);
@@ -1004,9 +1005,9 @@ private:
     }
 
     void RSPduoMenu() {
-        SmGui::LeftLabel("Antenna");
+        SmGui::LeftLabel(trans::tr("Antenna"));
         SmGui::FillWidth();
-        if (SmGui::Combo(CONCAT("##sdrplay_rspduo_ant", name), &rspduo_antennaPort, rspduo_antennaPortsTxt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##sdrplay_rspduo_ant"), name), &rspduo_antennaPort, rspduo_antennaPortsTxt)) {
             if (running) {
                 rspDuoSelectAntennaPort(rspduo_antennaPort);
             }
@@ -1014,7 +1015,7 @@ private:
             config.conf["devices"][selectedName]["antenna"] = rspduo_antennaPort;
             config.release(true);
         }
-        if (SmGui::Checkbox(CONCAT("FM/MW Notch##sdrplay_rspduo_fmmwnotch", name), &rspduo_fmmwNotch)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("FM/MW Notch##sdrplay_rspduo_fmmwnotch"), name), &rspduo_fmmwNotch)) {
             if (running) {
                 channelParams->rspDuoTunerParams.rfNotchEnable = rspduo_fmmwNotch;
                 channelParams->rspDuoTunerParams.tuner1AmNotchEnable = rspduo_fmmwNotch;
@@ -1025,7 +1026,7 @@ private:
             config.conf["devices"][selectedName]["fmmwnotch"] = rspduo_fmmwNotch;
             config.release(true);
         }
-        if (SmGui::Checkbox(CONCAT("DAB Notch##sdrplay_rspduo_dabnotch", name), &rspduo_dabNotch)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("DAB Notch##sdrplay_rspduo_dabnotch"), name), &rspduo_dabNotch)) {
             if (running) {
                 channelParams->rspDuoTunerParams.rfDabNotchEnable = rspduo_dabNotch;
                 sdrplay_api_Update(openDev.dev, openDev.tuner, sdrplay_api_Update_RspDuo_RfDabNotchControl, sdrplay_api_Update_Ext1_None);
@@ -1034,7 +1035,7 @@ private:
             config.conf["devices"][selectedName]["dabNotch"] = rspduo_dabNotch;
             config.release(true);
         }
-        if (SmGui::Checkbox(CONCAT("Bias-T##sdrplay_rspduo_biast", name), &rspduo_biasT)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("Bias-T##sdrplay_rspduo_biast"), name), &rspduo_biasT)) {
             if (running) {
                 channelParams->rspDuoTunerParams.biasTEnable = rspduo_biasT;
                 sdrplay_api_Update(openDev.dev, openDev.tuner, sdrplay_api_Update_RspDuo_BiasTControl, sdrplay_api_Update_Ext1_None);
@@ -1046,9 +1047,9 @@ private:
     }
 
     void RSPdxMenu() {
-        SmGui::LeftLabel("Antenna");
+        SmGui::LeftLabel(trans::tr("Antenna"));
         SmGui::FillWidth();
-        if (SmGui::Combo(CONCAT("##sdrplay_rspdx_ant", name), &rspdx_antennaPort, rspdx_antennaPortsTxt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##sdrplay_rspdx_ant"), name), &rspdx_antennaPort, rspdx_antennaPortsTxt)) {
             if (running) {
                 openDevParams->devParams->rspDxParams.antennaSel = rspdx_antennaPorts[rspdx_antennaPort];
                 sdrplay_api_Update(openDev.dev, openDev.tuner, sdrplay_api_Update_None, sdrplay_api_Update_RspDx_AntennaControl);
@@ -1058,7 +1059,7 @@ private:
             config.release(true);
         }
 
-        if (SmGui::Checkbox(CONCAT("FM/MW Notch##sdrplay_rspdx_fmmwnotch", name), &rspdx_fmmwNotch)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("FM/MW Notch##sdrplay_rspdx_fmmwnotch"), name), &rspdx_fmmwNotch)) {
             if (running) {
                 openDevParams->devParams->rspDxParams.rfNotchEnable = rspdx_fmmwNotch;
                 sdrplay_api_Update(openDev.dev, openDev.tuner, sdrplay_api_Update_None, sdrplay_api_Update_RspDx_RfNotchControl);
@@ -1067,7 +1068,7 @@ private:
             config.conf["devices"][selectedName]["fmmwNotch"] = rspdx_fmmwNotch;
             config.release(true);
         }
-        if (SmGui::Checkbox(CONCAT("DAB Notch##sdrplay_rspdx_dabnotch", name), &rspdx_dabNotch)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("DAB Notch##sdrplay_rspdx_dabnotch"), name), &rspdx_dabNotch)) {
             if (running) {
                 openDevParams->devParams->rspDxParams.rfDabNotchEnable = rspdx_dabNotch;
                 sdrplay_api_Update(openDev.dev, openDev.tuner, sdrplay_api_Update_None, sdrplay_api_Update_RspDx_RfDabNotchControl);
@@ -1076,7 +1077,7 @@ private:
             config.conf["devices"][selectedName]["dabNotch"] = rspdx_dabNotch;
             config.release(true);
         }
-        if (SmGui::Checkbox(CONCAT("Bias-T##sdrplay_rspdx_biast", name), &rspdx_biasT)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("Bias-T##sdrplay_rspdx_biast"), name), &rspdx_biasT)) {
             if (running) {
                 openDevParams->devParams->rspDxParams.biasTEnable = rspdx_biasT;
                 sdrplay_api_Update(openDev.dev, openDev.tuner, sdrplay_api_Update_None, sdrplay_api_Update_RspDx_BiasTControl);
@@ -1088,7 +1089,7 @@ private:
     }
 
     void RSPUnsupportedMenu() {
-        SmGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "Device currently unsupported");
+        SmGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f),trans::tr("Device currently unsupported"));
     }
 
     static void streamCB(short* xi, short* xq, sdrplay_api_StreamCbParamsT* params,

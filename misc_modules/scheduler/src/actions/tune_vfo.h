@@ -3,6 +3,7 @@
 #include <utils/freq_formatting.h>
 #include <gui/tuner.h>
 #include <signal_path/signal_path.h>
+#include <utils/translation.h>
 
 namespace sched_action {
 
@@ -75,19 +76,19 @@ namespace sched_action {
         }
 
         bool showEditMenu(bool& valid) {
-            ImGui::LeftLabel("VFO");
+            ImGui::LeftLabel(trans::tr("VFO"));
             ImGui::SetNextItemWidth(250 - ImGui::GetCursorPosX());
             ImGui::Combo("##scheduler_action_tunevfo_edit_vfo", &vfoNameId, vfoNamesTxt.c_str());
 
-            ImGui::LeftLabel("Frequency");
+            ImGui::LeftLabel(trans::tr("Frequency"));
             ImGui::SetNextItemWidth(250 - ImGui::GetCursorPosX());
-            ImGui::InputDouble("Hz##scheduler_action_tunevfo_edit_freq", &tmpFrequency);
+            ImGui::InputDouble(trans::tr("Hz##scheduler_action_tunevfo_edit_freq"), &tmpFrequency);
 
-            ImGui::LeftLabel("Tuning Mode");
+            ImGui::LeftLabel(trans::tr("Tuning Mode"));
             ImGui::SetNextItemWidth(250 - ImGui::GetCursorPosX());
             ImGui::Combo("##scheduler_action_tunevfo_edit_tmode", &tuningModeId, tuningModesTxt.c_str());
 
-            if (ImGui::Button("Apply")) {
+            if (ImGui::Button(trans::tr("Apply"))) {
                 vfoName = vfoNames[vfoNameId];
                 frequency = tmpFrequency;
                 tuningMode = tuningModes[tuningModeId];
@@ -95,7 +96,7 @@ namespace sched_action {
                 return false;
             }
             ImGui::SameLine();
-            if (ImGui::Button("Cancel")) {
+            if (ImGui::Button(trans::tr("Cancel"))) {
                 valid = false;
                 return false;
             }

@@ -8,6 +8,7 @@
 #include <gui/smgui.h>
 #include <gui/style.h>
 #include <utils/optionlist.h>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -179,21 +180,21 @@ private:
 
         if (_this->running) { SmGui::BeginDisabled(); }
 
-        if (SmGui::InputText(CONCAT("##_ip_select_", _this->name), _this->ip, 1024)) {
+        if (SmGui::InputText(CONCAT(trans::tr("##_ip_select_"), _this->name), _this->ip, 1024)) {
             config.acquire();
             config.conf["host"] = std::string(_this->ip);
             config.release(true);
         }
         SmGui::SameLine();
         SmGui::FillWidth();
-        if (SmGui::InputInt(CONCAT("##_port_select_", _this->name), &_this->port, 0)) {
+        if (SmGui::InputInt(CONCAT(trans::tr("##_port_select_"), _this->name), &_this->port, 0)) {
             config.acquire();
             config.conf["port"] = _this->port;
             config.release(true);
         }
 
         SmGui::FillWidth();
-        if (SmGui::Combo(CONCAT("##_rtltcp_sr_", _this->name), &_this->srId, _this->samplerates.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_rtltcp_sr_"), _this->name), &_this->srId, _this->samplerates.txt)) {
             _this->sampleRate = _this->samplerates[_this->srId];
             core::setInputSampleRate(_this->sampleRate);
             config.acquire();
@@ -203,9 +204,9 @@ private:
 
         if (_this->running) { SmGui::EndDisabled(); }
 
-        SmGui::LeftLabel("Direct Sampling");
+        SmGui::LeftLabel(trans::tr("Direct Sampling"));
         SmGui::FillWidth();
-        if (SmGui::Combo(CONCAT("##_rtltcp_ds_", _this->name), &_this->directSamplingId, "Disabled\0I branch\0Q branch\0")) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_rtltcp_ds_"), _this->name), &_this->directSamplingId,trans::trList("Disabled\0I branch\0Q branch\0"))) {
             if (_this->running) {
                 _this->client->setDirectSampling(_this->directSamplingId);
                 _this->client->setGainIndex(_this->gain);
@@ -215,9 +216,9 @@ private:
             config.release(true);
         }
 
-        SmGui::LeftLabel("PPM Correction");
+        SmGui::LeftLabel(trans::tr("PPM Correction"));
         SmGui::FillWidth();
-        if (SmGui::InputInt(CONCAT("##_rtltcp_ppm_", _this->name), &_this->ppm, 1, 10)) {
+        if (SmGui::InputInt(CONCAT(trans::tr("##_rtltcp_ppm_"), _this->name), &_this->ppm, 1, 10)) {
             if (_this->running) {
                 _this->client->setPPM(_this->ppm);
             }
@@ -227,9 +228,9 @@ private:
         }
 
         if (_this->tunerAGC) { SmGui::BeginDisabled(); }
-        SmGui::LeftLabel("Gain");
+        SmGui::LeftLabel(trans::tr("Gain"));
         SmGui::FillWidth();
-        if (SmGui::SliderInt(CONCAT("##_gain_select_", _this->name), &_this->gain, 0, 28, SmGui::FMT_STR_NONE)) {
+        if (SmGui::SliderInt(CONCAT(trans::tr("##_gain_select_"), _this->name), &_this->gain, 0, 28, SmGui::FMT_STR_NONE)) {
             if (_this->running) {
                 _this->client->setGainIndex(_this->gain);
             }
@@ -239,7 +240,7 @@ private:
         }
         if (_this->tunerAGC) { SmGui::EndDisabled(); }
 
-        if (SmGui::Checkbox(CONCAT("Bias-T##_biast_select_", _this->name), &_this->biasTee)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("Bias-T##_biast_select_"), _this->name), &_this->biasTee)) {
             if (_this->running) {
                 _this->client->setBiasTee(_this->biasTee);
             }
@@ -248,7 +249,7 @@ private:
             config.release(true);
         }
 
-        if (SmGui::Checkbox(CONCAT("Offset Tuning##_biast_select_", _this->name), &_this->offsetTuning)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("Offset Tuning##_biast_select_"), _this->name), &_this->offsetTuning)) {
             if (_this->running) {
                 _this->client->setOffsetTuning(_this->offsetTuning);
             }
@@ -257,7 +258,7 @@ private:
             config.release(true);
         }
 
-        if (SmGui::Checkbox("RTL AGC", &_this->rtlAGC)) {
+        if (SmGui::Checkbox(trans::tr("RTL AGC"), &_this->rtlAGC)) {
             if (_this->running) {
                 _this->client->setAGCMode(_this->rtlAGC);
                 if (!_this->rtlAGC) {
@@ -270,7 +271,7 @@ private:
         }
 
         SmGui::ForceSync();
-        if (SmGui::Checkbox("Tuner AGC", &_this->tunerAGC)) {
+        if (SmGui::Checkbox(trans::tr("Tuner AGC"), &_this->tunerAGC)) {
             if (_this->running) {
                 _this->client->setGainMode(!_this->tunerAGC);
                 if (!_this->tunerAGC) {

@@ -6,6 +6,7 @@
 #include <gui/style.h>
 #include <dsp/sink/handler_sink.h>
 #include "flex.h"
+#include <utils/translation.h>
 
 class FLEXDecoder : public Decoder {
     dsp::stream<float> dummy1;
@@ -33,7 +34,7 @@ public:
     }
 
     void showMenu() {
-        ImGui::LeftLabel("Baudrate");
+        ImGui::LeftLabel(trans::tr("Baudrate"));
         ImGui::FillWidth();
         if (ImGui::Combo(("##pager_decoder_flex_br_" + name).c_str(), &brId, baudrates.txt)) {
             // TODO

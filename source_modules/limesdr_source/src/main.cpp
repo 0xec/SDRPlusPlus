@@ -7,6 +7,7 @@
 #include <config.h>
 #include <gui/smgui.h>
 #include <lime/LimeSuite.h>
+#include <utils/translation.h>
 
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
@@ -407,7 +408,7 @@ private:
             config.release(true);
         }
 
-        if (SmGui::Combo(CONCAT("##_limesdr_sr_sel_", _this->name), &_this->srId, _this->sampleRatesTxt.c_str())) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_limesdr_sr_sel_"), _this->name), &_this->srId, _this->sampleRatesTxt.c_str())) {
             _this->sampleRate = _this->sampleRates[_this->srId];
             core::setInputSampleRate(_this->sampleRate);
             if (_this->selectedDevName != "") {
@@ -421,14 +422,14 @@ private:
         SmGui::SameLine();
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Button(CONCAT("Refresh##_limesdr_refr_", _this->name))) {
+        if (SmGui::Button(CONCAT(trans::tr("Refresh##_limesdr_refr_"), _this->name))) {
             _this->refresh();
             _this->selectByName(_this->selectedDevName);
             core::setInputSampleRate(_this->sampleRate);
         }
 
         if (_this->channelCount > 1) {
-            SmGui::LeftLabel("RX Channel");
+            SmGui::LeftLabel(trans::tr("RX Channel"));
             SmGui::FillWidth();
             if (SmGui::Combo("##limesdr_ch_sel", &_this->chanId, _this->channelNamesTxt.c_str()) && _this->selectedDevName != "") {
                 config.acquire();
@@ -439,7 +440,7 @@ private:
 
         if (_this->running) { SmGui::EndDisabled(); }
 
-        SmGui::LeftLabel("Antenna");
+        SmGui::LeftLabel(trans::tr("Antenna"));
         SmGui::FillWidth();
         if (SmGui::Combo("##limesdr_ant_sel", &_this->antennaId, _this->antennaListTxt.c_str())) {
             if (_this->running) {
@@ -452,7 +453,7 @@ private:
             }
         }
 
-        SmGui::LeftLabel("Bandwidth");
+        SmGui::LeftLabel(trans::tr("Bandwidth"));
         SmGui::FillWidth();
         if (SmGui::Combo("##limesdr_bw_sel", &_this->bwId, _this->bandwidthsTxt.c_str())) {
             if (_this->running) {
@@ -465,7 +466,7 @@ private:
             }
         }
 
-        SmGui::LeftLabel("Gain");
+        SmGui::LeftLabel(trans::tr("Gain"));
         SmGui::FillWidth();
         if (SmGui::SliderInt("##limesdr_gain_sel", &_this->gain, 0, 73, SmGui::FMT_STR_INT_DB)) {
             if (_this->running) {

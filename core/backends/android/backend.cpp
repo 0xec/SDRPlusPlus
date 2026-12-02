@@ -1,4 +1,4 @@
-#include <backend.h>log
+#include <backend.h>
 #include "android_backend.h"
 #include <core.h>
 #include <gui/gui.h>
@@ -151,6 +151,10 @@ namespace backend {
     }
 
     void beginFrame() {
+        // Apply any queued UI scale change before starting the frame so the
+        // font atlas can be rebuilt safely
+        style::applyPendingScale();
+
         // Start the Dear ImGui frame
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplAndroid_NewFrame();
@@ -225,6 +229,11 @@ namespace backend {
         }
 
         return 0;
+    }
+
+    float getAutoUiScale() {
+        // Android uses a fixed default UI scale
+        return 3.0f;
     }
 
     int end() {

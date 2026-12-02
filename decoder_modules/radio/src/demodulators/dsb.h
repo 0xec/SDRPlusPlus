@@ -1,6 +1,7 @@
 #pragma once
 #include "../demod.h"
 #include <dsp/demod/ssb.h>
+#include <utils/translation.h>
 
 namespace demod {
     class DSB : public Demodulator {
@@ -39,7 +40,7 @@ namespace demod {
 
         void showMenu() {
             float menuWidth = ImGui::GetContentRegionAvail().x;
-            ImGui::LeftLabel("AGC Attack");
+            ImGui::LeftLabel(trans::tr("AGC Attack"));
             ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
             if (ImGui::SliderFloat(("##_radio_dsb_agc_attack_" + name).c_str(), &agcAttack, 1.0f, 200.0f)) {
                 demod.setAGCAttack(agcAttack / getIFSampleRate());
@@ -47,7 +48,7 @@ namespace demod {
                 _config->conf[name][getName()]["agcAttack"] = agcAttack;
                 _config->release(true);
             }
-            ImGui::LeftLabel("AGC Decay");
+            ImGui::LeftLabel(trans::tr("AGC Decay"));
             ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
             if (ImGui::SliderFloat(("##_radio_dsb_agc_decay_" + name).c_str(), &agcDecay, 1.0f, 20.0f)) {
                 demod.setAGCDecay(agcDecay / getIFSampleRate());

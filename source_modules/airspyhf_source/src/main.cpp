@@ -1,4 +1,5 @@
 #include <utils/flog.h>
+#include <utils/translation.h>
 #include <module.h>
 #include <gui/gui.h>
 #include <signal_path/signal_path.h>
@@ -296,7 +297,7 @@ private:
 
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##_airspyhf_dev_sel_", _this->name), &_this->devId, _this->devListTxt.c_str())) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_airspyhf_dev_sel_"), _this->name), &_this->devId, _this->devListTxt.c_str())) {
             _this->selectBySerial(_this->devList[_this->devId]);
             core::setInputSampleRate(_this->sampleRate);
             if (_this->selectedSerStr != "") {
@@ -306,7 +307,7 @@ private:
             }
         }
 
-        if (SmGui::Combo(CONCAT("##_airspyhf_sr_sel_", _this->name), &_this->srId, _this->sampleRateListTxt.c_str())) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_airspyhf_sr_sel_"), _this->name), &_this->srId, _this->sampleRateListTxt.c_str())) {
             _this->sampleRate = _this->sampleRateList[_this->srId];
             core::setInputSampleRate(_this->sampleRate);
             if (_this->selectedSerStr != "") {
@@ -319,7 +320,7 @@ private:
         SmGui::SameLine();
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Button(CONCAT("Refresh##_airspyhf_refr_", _this->name))) {
+        if (SmGui::Button(CONCAT(trans::tr("Refresh##_airspyhf_refr_"), _this->name))) {
             _this->refresh();
             config.acquire();
             std::string devSerial = config.conf["device"];
@@ -330,9 +331,9 @@ private:
 
         if (_this->running) { SmGui::EndDisabled(); }
 
-        SmGui::LeftLabel("AGC Mode");
+        SmGui::LeftLabel(trans::tr("AGC Mode"));
         SmGui::FillWidth();
-        if (SmGui::Combo(CONCAT("##_airspyhf_agc_", _this->name), &_this->agcMode, AGG_MODES_STR)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_airspyhf_agc_"), _this->name), &_this->agcMode, trans::trList(AGG_MODES_STR))) {
             if (_this->running) {
                 airspyhf_set_hf_agc(_this->openDev, (_this->agcMode != 0));
                 if (_this->agcMode > 0) {
@@ -346,9 +347,9 @@ private:
             }
         }
 
-        SmGui::LeftLabel("Attenuation");
+        SmGui::LeftLabel(trans::tr("Attenuation"));
         SmGui::FillWidth();
-        if (SmGui::SliderFloatWithSteps(CONCAT("##_airspyhf_attn_", _this->name), &_this->atten, 0, 48, 6, SmGui::FMT_STR_FLOAT_DB_NO_DECIMAL)) {
+        if (SmGui::SliderFloatWithSteps(CONCAT(trans::tr("##_airspyhf_attn_"), _this->name), &_this->atten, 0, 48, 6, SmGui::FMT_STR_FLOAT_DB_NO_DECIMAL)) {
             if (_this->running) {
                 airspyhf_set_hf_att(_this->openDev, _this->atten / 6.0f);
             }
@@ -359,7 +360,7 @@ private:
             }
         }
 
-        if (SmGui::Checkbox(CONCAT("HF LNA##_airspyhf_lna_", _this->name), &_this->hfLNA)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("HF LNA##_airspyhf_lna_"), _this->name), &_this->hfLNA)) {
             if (_this->running) {
                 airspyhf_set_hf_lna(_this->openDev, _this->hfLNA);
             }

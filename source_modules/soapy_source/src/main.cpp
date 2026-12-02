@@ -11,6 +11,7 @@
 #include <core.h>
 #include <gui/style.h>
 #include <gui/smgui.h>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -389,7 +390,7 @@ private:
         if (_this->devId < 0) {
             SmGui::FillWidth();
             SmGui::ForceSync();
-            if (SmGui::Button(CONCAT("Refresh##_dev_select_", _this->name))) {
+            if (SmGui::Button(CONCAT(trans::tr("Refresh##_dev_select_"), _this->name))) {
                 _this->refresh();
                 _this->selectDevice(config.conf["device"]);
             }
@@ -400,14 +401,14 @@ private:
 
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##_dev_select_", _this->name), &_this->devId, _this->txtDevList.c_str())) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_dev_select_"), _this->name), &_this->devId, _this->txtDevList.c_str())) {
             _this->selectDevice(_this->devList[_this->devId]["label"]);
             config.acquire();
             config.conf["device"] = _this->devList[_this->devId]["label"];
             config.release(true);
         }
 
-        if (SmGui::Combo(CONCAT("##_sr_select_", _this->name), &_this->srId, _this->txtSrList.c_str())) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_sr_select_"), _this->name), &_this->srId, _this->txtSrList.c_str())) {
             _this->selectSampleRate(_this->sampleRates[_this->srId]);
             if (_this->bandwidthList.size() > 2 && _this->running && _this->bandwidthList[_this->uiBandwidthId] == -1)
                 _this->dev->setBandwidth(SOAPY_SDR_RX, _this->channelId, _this->selectBwBySr(_this->sampleRates[_this->srId]));
@@ -416,7 +417,7 @@ private:
 
         SmGui::SameLine();
         SmGui::FillWidth();
-        if (SmGui::Button(CONCAT("Refresh##_dev_select_", _this->name))) {
+        if (SmGui::Button(CONCAT(trans::tr("Refresh##_dev_select_"), _this->name))) {
             _this->refresh();
             _this->selectDevice(config.conf["device"]);
         }
@@ -424,9 +425,9 @@ private:
         if (_this->running) { SmGui::EndDisabled(); }
 
         if (_this->antennaList.size() > 1) {
-            SmGui::LeftLabel("Antenna");
+            SmGui::LeftLabel(trans::tr("Antenna"));
             SmGui::FillWidth();
-            if (SmGui::Combo(CONCAT("##_antenna_select_", _this->name), &_this->uiAntennaId, _this->txtAntennaList.c_str())) {
+            if (SmGui::Combo(CONCAT(trans::tr("##_antenna_select_"), _this->name), &_this->uiAntennaId, _this->txtAntennaList.c_str())) {
                 if (_this->running)
                     _this->dev->setAntenna(SOAPY_SDR_RX, _this->channelId, _this->antennaList[_this->uiAntennaId]);
                 _this->saveCurrent();
@@ -483,9 +484,9 @@ private:
             i++;
         }
         if (_this->bandwidthList.size() > 2) {
-            SmGui::LeftLabel("Bandwidth");
+            SmGui::LeftLabel(trans::tr("Bandwidth"));
             SmGui::FillWidth();
-            if (SmGui::Combo(CONCAT("##_bw_select_", _this->name), &_this->uiBandwidthId, _this->txtBwList.c_str())) {
+            if (SmGui::Combo(CONCAT(trans::tr("##_bw_select_"), _this->name), &_this->uiBandwidthId, _this->txtBwList.c_str())) {
                 if (_this->running) {
                     if (_this->bandwidthList[_this->uiBandwidthId] == -1)
                         _this->dev->setBandwidth(SOAPY_SDR_RX, _this->channelId, _this->selectBwBySr(_this->sampleRates[_this->srId]));

@@ -7,7 +7,7 @@ include(${SDRPP_MODULE_CMAKE})
 
 if (MSVC)
     # Lib path
-    target_link_directories(bladerf_source PRIVATE "C:/Program Files/PothosSDR/bin/")
+    target_link_directories(bladerf_source PRIVATE "${POTHOS_SDR_DIR}/bin/" "${POTHOS_SDR_DIR}/lib/")
 
     target_link_libraries(bladerf_source PRIVATE bladeRF)
 else (MSVC)

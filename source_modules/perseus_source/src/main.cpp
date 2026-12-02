@@ -9,6 +9,7 @@
 #include <gui/widgets/stepped_slider.h>
 #include <perseus-sdr.h>
 #include <utils/optionlist.h>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -325,7 +326,7 @@ private:
 
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##_airspyhf_dev_sel_", _this->name), &_this->devId, _this->devList.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_airspyhf_dev_sel_"), _this->name), &_this->devId, _this->devList.txt)) {
             std::string serial = _this->devList.key(_this->devId);
             _this->select(serial);
             core::setInputSampleRate(_this->sampleRate);
@@ -334,7 +335,7 @@ private:
             config.release(true);
         }
 
-        if (SmGui::Combo(CONCAT("##_airspyhf_sr_sel_", _this->name), &_this->srId, _this->srList.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_airspyhf_sr_sel_"), _this->name), &_this->srId, _this->srList.txt)) {
             _this->sampleRate = _this->srList[_this->srId];
             core::setInputSampleRate(_this->sampleRate);
             if (!_this->selectedSerial.empty()) {
@@ -347,7 +348,7 @@ private:
         SmGui::SameLine();
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Button(CONCAT("Refresh##_airspyhf_refr_", _this->name))) {
+        if (SmGui::Button(CONCAT(trans::tr("Refresh##_airspyhf_refr_"), _this->name))) {
             _this->refresh();
             _this->select(_this->selectedSerial);
             core::setInputSampleRate(_this->sampleRate);
@@ -355,9 +356,9 @@ private:
 
         if (_this->running) { SmGui::EndDisabled(); }
 
-        SmGui::LeftLabel("Attenuation");
+        SmGui::LeftLabel(trans::tr("Attenuation"));
         SmGui::FillWidth();
-        if (SmGui::SliderFloatWithSteps(CONCAT("##_airspyhf_atten_", _this->name), &_this->atten, 0, 30, 10, SmGui::FMT_STR_FLOAT_DB_NO_DECIMAL)) {
+        if (SmGui::SliderFloatWithSteps(CONCAT(trans::tr("##_airspyhf_atten_"), _this->name), &_this->atten, 0, 30, 10, SmGui::FMT_STR_FLOAT_DB_NO_DECIMAL)) {
             if (_this->running) {
                 perseus_set_attenuator_in_db(_this->openDev, _this->atten);
             }
@@ -368,7 +369,7 @@ private:
             }
         }
 
-        if (SmGui::Checkbox(CONCAT("Preamp##_airspyhf_preamp_", _this->name), &_this->preamp)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("Preamp##_airspyhf_preamp_"), _this->name), &_this->preamp)) {
             if (_this->running) {
                 perseus_set_adc(_this->openDev, _this->dithering, _this->preamp);
             }
@@ -379,7 +380,7 @@ private:
             }
         }
 
-        if (SmGui::Checkbox(CONCAT("Dithering##_airspyhf_dither_", _this->name), &_this->dithering)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("Dithering##_airspyhf_dither_"), _this->name), &_this->dithering)) {
             if (_this->running) {
                 perseus_set_adc(_this->openDev, _this->dithering, _this->preamp);
             }
@@ -390,7 +391,7 @@ private:
             }
         }
 
-        if (SmGui::Checkbox(CONCAT("Preselector##_airspyhf_presel_", _this->name), &_this->preselector)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("Preselector##_airspyhf_presel_"), _this->name), &_this->preselector)) {
             if (_this->running) {
                 perseus_set_ddc_center_freq(_this->openDev, _this->freq, _this->preselector);
             }

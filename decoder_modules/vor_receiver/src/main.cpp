@@ -11,6 +11,7 @@
 #include <gui/widgets/constellation_diagram.h>
 #include "vor_decoder.h"
 #include <fstream>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -84,8 +85,8 @@ private:
 
         if (!_this->enabled) { style::beginDisabled(); }
 
-        ImGui::Text("Bearing: %f°", _this->bearing);
-        ImGui::Text("Quality: %0.1f%%", _this->quality);
+        ImGui::Text(trans::tr("Bearing: %f°"), _this->bearing);
+        ImGui::Text(trans::tr("Quality: %0.1f%%"), _this->quality);
 
         if (!_this->enabled) { style::endDisabled(); }
     }

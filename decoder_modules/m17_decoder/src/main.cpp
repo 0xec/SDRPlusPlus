@@ -15,6 +15,7 @@
 #include <m17dsp.h>
 #include <fstream>
 #include <chrono>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -146,73 +147,73 @@ private:
                 _this->lsf.valid = false;
             }
 
-            ImGui::BeginTable(CONCAT("##m17_info_tbl_", _this->name), 2, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_RowBg | ImGuiTableFlags_Borders);
+            ImGui::BeginTable(CONCAT(trans::tr("##m17_info_tbl_"), _this->name), 2, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_RowBg | ImGuiTableFlags_Borders);
             if (!_this->lsf.valid) {
                 ImGui::TableNextRow();
                 ImGui::TableSetColumnIndex(0);
-                ImGui::TextUnformatted("Source");
+                ImGui::TextUnformatted(trans::tr("Source"));
                 ImGui::TableSetColumnIndex(1);
-                ImGui::TextUnformatted("--");
+                ImGui::TextUnformatted(trans::tr("--"));
 
                 ImGui::TableNextRow();
                 ImGui::TableSetColumnIndex(0);
-                ImGui::TextUnformatted("Destination");
+                ImGui::TextUnformatted(trans::tr("Destination"));
                 ImGui::TableSetColumnIndex(1);
-                ImGui::TextUnformatted("--");
+                ImGui::TextUnformatted(trans::tr("--"));
 
                 ImGui::TableNextRow();
                 ImGui::TableSetColumnIndex(0);
-                ImGui::TextUnformatted("Data Type");
+                ImGui::TextUnformatted(trans::tr("Data Type"));
                 ImGui::TableSetColumnIndex(1);
-                ImGui::TextUnformatted("--");
+                ImGui::TextUnformatted(trans::tr("--"));
 
                 ImGui::TableNextRow();
                 ImGui::TableSetColumnIndex(0);
-                ImGui::TextUnformatted("Encryption");
+                ImGui::TextUnformatted(trans::tr("Encryption"));
                 ImGui::TableSetColumnIndex(1);
-                ImGui::TextUnformatted("-- (Subtype --)");
+                ImGui::TextUnformatted(trans::tr("-- (Subtype --)"));
 
                 ImGui::TableNextRow();
                 ImGui::TableSetColumnIndex(0);
-                ImGui::TextUnformatted("CAN");
+                ImGui::TextUnformatted(trans::tr("CAN"));
                 ImGui::TableSetColumnIndex(1);
-                ImGui::TextUnformatted("--");
+                ImGui::TextUnformatted(trans::tr("--"));
             }
             else {
                 ImGui::TableNextRow();
                 ImGui::TableSetColumnIndex(0);
-                ImGui::TextUnformatted("Source");
+                ImGui::TextUnformatted(trans::tr("Source"));
                 ImGui::TableSetColumnIndex(1);
                 ImGui::TextUnformatted(_this->lsf.src.c_str());
 
                 ImGui::TableNextRow();
                 ImGui::TableSetColumnIndex(0);
-                ImGui::TextUnformatted("Destination");
+                ImGui::TextUnformatted(trans::tr("Destination"));
                 ImGui::TableSetColumnIndex(1);
                 ImGui::TextUnformatted(_this->lsf.dst.c_str());
 
                 ImGui::TableNextRow();
                 ImGui::TableSetColumnIndex(0);
-                ImGui::TextUnformatted("Data Type");
+                ImGui::TextUnformatted(trans::tr("Data Type"));
                 ImGui::TableSetColumnIndex(1);
                 ImGui::TextUnformatted(M17DataTypesTxt[_this->lsf.dataType]);
 
                 ImGui::TableNextRow();
                 ImGui::TableSetColumnIndex(0);
-                ImGui::TextUnformatted("Encryption");
+                ImGui::TextUnformatted(trans::tr("Encryption"));
                 ImGui::TableSetColumnIndex(1);
-                ImGui::Text("%s (Subtype %d)", M17EncryptionTypesTxt[_this->lsf.encryptionType], _this->lsf.encryptionSubType);
+                ImGui::Text(trans::tr("%s (Subtype %d)"), M17EncryptionTypesTxt[_this->lsf.encryptionType], _this->lsf.encryptionSubType);
 
                 ImGui::TableNextRow();
                 ImGui::TableSetColumnIndex(0);
-                ImGui::TextUnformatted("CAN");
+                ImGui::TextUnformatted(trans::tr("CAN"));
                 ImGui::TableSetColumnIndex(1);
                 ImGui::Text("%d", _this->lsf.channelAccessNum);
             }
             ImGui::EndTable();
         }
 
-        if (ImGui::Checkbox(CONCAT("Show Reference Lines##m17_showlines_", _this->name), &_this->showLines)) {
+        if (ImGui::Checkbox(CONCAT(trans::tr("Show Reference Lines##m17_showlines_"), _this->name), &_this->showLines)) {
             if (_this->showLines) {
                 _this->diag.lines.push_back(-1.0);
                 _this->diag.lines.push_back(-1.0/3.0);
@@ -227,13 +228,13 @@ private:
             config.release(true);
         }
 
-        ImGui::TextUnformatted("Status:");
+        ImGui::TextUnformatted(trans::tr("Status:"));
         ImGui::SameLine();
         if (_this->decoder.isReceiving()) {
-            ImGui::TextColored(ImVec4(0.0, 1.0, 0.0, 1.0), "Receiving");
+            ImGui::TextColored(ImVec4(0.0, 1.0, 0.0, 1.0),trans::tr("Receiving"));
         }
         else {
-            ImGui::TextUnformatted("Idle");
+            ImGui::TextUnformatted(trans::tr("Idle"));
         }
 
         if (!_this->enabled) { style::endDisabled(); }

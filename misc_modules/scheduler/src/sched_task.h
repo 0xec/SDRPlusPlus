@@ -3,6 +3,7 @@
 #include <imgui.h>
 #include <gui/style.h>
 #include <sched_action.h>
+#include <utils/translation.h>
 
 class Task {
 public:
@@ -30,7 +31,7 @@ public:
     }
 
     bool showEditMenu(char* name, bool& valid) {
-        ImGui::LeftLabel("Name");
+        ImGui::LeftLabel(trans::tr("Name"));
         ImGui::InputText("##scheduler_task_edit_name", name, 1023);
 
         if (editedAction >= 0) {
@@ -60,7 +61,7 @@ public:
             // Fill rows here
             ImGui::TableNextRow();
             ImGui::TableSetColumnIndex(0);
-            ImGui::TextUnformatted("Every day at 00:00:00");
+            ImGui::TextUnformatted(trans::tr("Every day at 00:00:00"));
 
             ImGui::EndTable();
         }
@@ -99,12 +100,12 @@ public:
             ImGui::EndTable();
         }
 
-        if (ImGui::Button("Apply")) {
+        if (ImGui::Button(trans::tr("Apply"))) {
             valid = true;
             return false;
         }
         ImGui::SameLine();
-        if (ImGui::Button("Cancel")) {
+        if (ImGui::Button(trans::tr("Cancel"))) {
             valid = false;
             return false;
         }

@@ -7,6 +7,7 @@
 #include <dsp/sink/handler_sink.h>
 #include "dsp.h"
 #include "pocsag.h"
+#include <utils/translation.h>
 
 #define BAUDRATE    2400
 #define SAMPLERATE  (BAUDRATE*10)
@@ -39,7 +40,7 @@ public:
     }
 
     void showMenu() {
-        ImGui::LeftLabel("Baudrate");
+        ImGui::LeftLabel(trans::tr("Baudrate"));
         ImGui::FillWidth();
         if (ImGui::Combo(("##pager_decoder_pocsag_br_" + name).c_str(), &brId, baudrates.txt)) {
             // TODO

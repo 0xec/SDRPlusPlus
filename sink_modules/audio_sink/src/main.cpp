@@ -10,6 +10,7 @@
 #include <RtAudio.h>
 #include <config.h>
 #include <core.h>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -177,7 +178,7 @@ public:
             }
         }
 
-        if (ImGui::Button(CONCAT("Refresh##_audio_sink_refresh_", _streamName), ImVec2(menuWidth, 0))) {
+        if (ImGui::Button(CONCAT(trans::tr("Refresh##_audio_sink_refresh_"), _streamName), ImVec2(menuWidth, 0))) {
             refresh();
         }
 

@@ -22,6 +22,7 @@
 #include <utils/optionlist.h>
 #include <utils/wav.h>
 #include <radio_interface.h>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -245,21 +246,21 @@ private:
         // Recording mode
         if (_this->recording) { style::beginDisabled(); }
         ImGui::BeginGroup();
-        ImGui::Columns(2, CONCAT("RecorderModeColumns##_", _this->name), false);
-        if (ImGui::RadioButton(CONCAT("Baseband##_recorder_mode_", _this->name), _this->recMode == RECORDER_MODE_BASEBAND)) {
+        ImGui::Columns(2, CONCAT(trans::tr("RecorderModeColumns##_"), _this->name), false);
+        if (ImGui::RadioButton(CONCAT(trans::tr("Baseband##_recorder_mode_"), _this->name), _this->recMode == RECORDER_MODE_BASEBAND)) {
             _this->recMode = RECORDER_MODE_BASEBAND;
             config.acquire();
             config.conf[_this->name]["mode"] = _this->recMode;
             config.release(true);
         }
         ImGui::NextColumn();
-        if (ImGui::RadioButton(CONCAT("Audio##_recorder_mode_", _this->name), _this->recMode == RECORDER_MODE_AUDIO)) {
+        if (ImGui::RadioButton(CONCAT(trans::tr("Audio##_recorder_mode_"), _this->name), _this->recMode == RECORDER_MODE_AUDIO)) {
             _this->recMode = RECORDER_MODE_AUDIO;
             config.acquire();
             config.conf[_this->name]["mode"] = _this->recMode;
             config.release(true);
         }
-        ImGui::Columns(1, CONCAT("EndRecorderModeColumns##_", _this->name), false);
+        ImGui::Columns(1, CONCAT(trans::tr("EndRecorderModeColumns##_"), _this->name), false);
         ImGui::EndGroup();
 
         // Recording path
@@ -271,33 +272,33 @@ private:
             }
         }
 
-        ImGui::LeftLabel("Name template");
+        ImGui::LeftLabel(trans::tr("Name template"));
         ImGui::FillWidth();
-        if (ImGui::InputText(CONCAT("##_recorder_name_template_", _this->name), _this->nameTemplate, 1023)) {
+        if (ImGui::InputText(CONCAT(trans::tr("##_recorder_name_template_"), _this->name), _this->nameTemplate, 1023)) {
             config.acquire();
             config.conf[_this->name]["nameTemplate"] = _this->nameTemplate;
             config.release(true);
         }
 
-        ImGui::LeftLabel("Time zone");
+        ImGui::LeftLabel(trans::tr("Time zone"));
         ImGui::FillWidth();
-        if (ImGui::Combo(CONCAT("##_recorder_timezone_", _this->name), &_this->timezoneId, _this->timezones.txt)) {
+        if (ImGui::Combo(CONCAT(trans::tr("##_recorder_timezone_"), _this->name), &_this->timezoneId, _this->timezones.txt)) {
             config.acquire();
             config.conf[_this->name]["timezone"] = _this->timezones.key(_this->timezoneId);
             config.release(true);
         }
 
-        ImGui::LeftLabel("Container");
+        ImGui::LeftLabel(trans::tr("Container"));
         ImGui::FillWidth();
-        if (ImGui::Combo(CONCAT("##_recorder_container_", _this->name), &_this->containerId, _this->containers.txt)) {
+        if (ImGui::Combo(CONCAT(trans::tr("##_recorder_container_"), _this->name), &_this->containerId, _this->containers.txt)) {
             config.acquire();
             config.conf[_this->name]["container"] = _this->containers.key(_this->containerId);
             config.release(true);
         }
 
-        ImGui::LeftLabel("Sample type");
+        ImGui::LeftLabel(trans::tr("Sample type"));
         ImGui::FillWidth();
-        if (ImGui::Combo(CONCAT("##_recorder_st_", _this->name), &_this->sampleTypeId, _this->sampleTypes.txt)) {
+        if (ImGui::Combo(CONCAT(trans::tr("##_recorder_st_"), _this->name), &_this->sampleTypeId, _this->sampleTypes.txt)) {
             config.acquire();
             config.conf[_this->name]["sampleType"] = _this->sampleTypes.key(_this->sampleTypeId);
             config.release(true);
@@ -308,9 +309,9 @@ private:
         // Show additional audio options
         if (_this->recMode == RECORDER_MODE_AUDIO) {
             if (_this->recording) { style::beginDisabled(); }
-            ImGui::LeftLabel("Stream");
+            ImGui::LeftLabel(trans::tr("Stream"));
             ImGui::FillWidth();
-            if (ImGui::Combo(CONCAT("##_recorder_stream_", _this->name), &_this->streamId, _this->audioStreams.txt)) {
+            if (ImGui::Combo(CONCAT(trans::tr("##_recorder_stream_"), _this->name), &_this->streamId, _this->audioStreams.txt)) {
                 _this->selectStream(_this->audioStreams.value(_this->streamId));
                 config.acquire();
                 config.conf[_this->name]["audioStream"] = _this->audioStreams.key(_this->streamId);
@@ -325,7 +326,7 @@ private:
             ImGui::VolumeMeter(_this->audioLvl.r, _this->audioLvl.r, -60, 10);
 
             ImGui::FillWidth();
-            if (ImGui::SliderFloat(CONCAT("##_recorder_vol_", _this->name), &_this->audioVolume, 0, 1, "")) {
+            if (ImGui::SliderFloat(CONCAT(trans::tr("##_recorder_vol_"), _this->name), &_this->audioVolume, 0, 1, "")) {
                 _this->volume.setVolume(_this->audioVolume);
                 config.acquire();
                 config.conf[_this->name]["audioVolume"] = _this->audioVolume;
@@ -333,14 +334,14 @@ private:
             }
 
             if (_this->recording) { style::beginDisabled(); }
-            if (ImGui::Checkbox(CONCAT("Stereo##_recorder_stereo_", _this->name), &_this->stereo)) {
+            if (ImGui::Checkbox(CONCAT(trans::tr("Stereo##_recorder_stereo_"), _this->name), &_this->stereo)) {
                 config.acquire();
                 config.conf[_this->name]["stereo"] = _this->stereo;
                 config.release(true);
             }
             if (_this->recording) { style::endDisabled(); }
 
-            if (ImGui::Checkbox(CONCAT("Ignore silence##_recorder_ignore_silence_", _this->name), &_this->ignoreSilence)) {
+            if (ImGui::Checkbox(CONCAT(trans::tr("Ignore silence##_recorder_ignore_silence_"), _this->name), &_this->ignoreSilence)) {
                 config.acquire();
                 config.conf[_this->name]["ignoreSilence"] = _this->ignoreSilence;
                 config.release(true);
@@ -351,13 +352,13 @@ private:
         bool canRecord = _this->folderSelect.pathIsValid();
         if (_this->recMode == RECORDER_MODE_AUDIO) { canRecord &= !_this->selectedStreamName.empty(); }
         if (!_this->recording) {
-            if (ImGui::Button(CONCAT("Record##_recorder_rec_", _this->name), ImVec2(menuWidth, 0))) {
+            if (ImGui::Button(CONCAT(trans::tr("Record##_recorder_rec_"), _this->name), ImVec2(menuWidth, 0))) {
                 _this->start();
             }
-            ImGui::TextColored(ImGui::GetStyleColorVec4(ImGuiCol_Text), "Idle --:--:--");
+            ImGui::TextColored(ImGui::GetStyleColorVec4(ImGuiCol_Text),trans::tr("Idle --:--:--"));
         }
         else {
-            if (ImGui::Button(CONCAT("Stop##_recorder_rec_", _this->name), ImVec2(menuWidth, 0))) {
+            if (ImGui::Button(CONCAT(trans::tr("Stop##_recorder_rec_"), _this->name), ImVec2(menuWidth, 0))) {
                 _this->stop();
             }
             uint64_t seconds = _this->writer.getSamplesWritten() / _this->samplerate;
@@ -365,10 +366,10 @@ private:
             tm* dtm = gmtime(&diff);
 
             if (_this->ignoreSilence && _this->ignoringSilence) {
-                ImGui::TextColored(ImVec4(1.0f, 1.0f, 0.0f, 1.0f), "Paused %02d:%02d:%02d", dtm->tm_hour, dtm->tm_min, dtm->tm_sec);
+                ImGui::TextColored(ImVec4(1.0f, 1.0f, 0.0f, 1.0f),trans::tr("Paused %02d:%02d:%02d"), dtm->tm_hour, dtm->tm_min, dtm->tm_sec);
             }
             else {
-                ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "Recording %02d:%02d:%02d", dtm->tm_hour, dtm->tm_min, dtm->tm_sec);
+                ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f),trans::tr("Recording %02d:%02d:%02d"), dtm->tm_hour, dtm->tm_min, dtm->tm_sec);
             }
         }
     }

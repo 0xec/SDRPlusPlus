@@ -15,5 +15,14 @@ set_target_properties(${PROJECT_NAME} PROPERTIES PREFIX "")
 # Set compile arguments
 target_compile_options(${PROJECT_NAME} PRIVATE ${SDRPP_MODULE_COMPILER_FLAGS})
 
+# Keep the Windows runtime modules directory in sync with the build output.
+# The app loads its modules from '<binary_dir>/Release/modules' at runtime.
+if (MSVC)
+    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/Release/modules"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:${PROJECT_NAME}>" "${CMAKE_BINARY_DIR}/Release/modules/$<TARGET_FILE_NAME:${PROJECT_NAME}>"
+    )
+endif ()
+
 # Install directives
 install(TARGETS ${PROJECT_NAME} DESTINATION lib/sdrpp/plugins)

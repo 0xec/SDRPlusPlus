@@ -7,6 +7,7 @@
 #include <utils/optionlist.h>
 #include "kcsdr.h"
 #include <atomic>
+#include <utils/translation.h>
 
 SDRPP_MOD_INFO{
     /* Name:            */ "kcsdr_source",
@@ -195,13 +196,13 @@ private:
 
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##_kcsdr_dev_sel_", _this->name), &_this->devId, _this->devices.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_kcsdr_dev_sel_"), _this->name), &_this->devId, _this->devices.txt)) {
             _this->select(_this->devices.key(_this->devId));
             core::setInputSampleRate(_this->sampleRate);
             // TODO: Save
         }
 
-        if (SmGui::Combo(CONCAT("##_kcsdr_sr_sel_", _this->name), &_this->srId, _this->samplerates.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_kcsdr_sr_sel_"), _this->name), &_this->srId, _this->samplerates.txt)) {
             _this->sampleRate = _this->samplerates.value(_this->srId);
             core::setInputSampleRate(_this->sampleRate);
             // TODO: Save
@@ -210,7 +211,7 @@ private:
         SmGui::SameLine();
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Button(CONCAT("Refresh##_kcsdr_refr_", _this->name))) {
+        if (SmGui::Button(CONCAT(trans::tr("Refresh##_kcsdr_refr_"), _this->name))) {
             _this->refresh();
             _this->select(_this->selectedSerial);
             core::setInputSampleRate(_this->sampleRate);
@@ -218,36 +219,36 @@ private:
 
         if (_this->running) { SmGui::EndDisabled(); }
 
-        // SmGui::LeftLabel("RX Port");
+        // SmGui::LeftLabel(trans::tr("RX Port"));
         // SmGui::FillWidth();
-        // if (SmGui::Combo(CONCAT("##_kcsdr_port_", _this->name), &_this->portId, _this->rxPorts.txt)) {
+        // if (SmGui::Combo(CONCAT(trans::tr("##_kcsdr_port_"), _this->name), &_this->portId, _this->rxPorts.txt)) {
         //     if (_this->running) {
         //         // TODO
         //     }
         //     // TODO: Save
         // }
 
-        SmGui::LeftLabel("Attenuation");
+        SmGui::LeftLabel(trans::tr("Attenuation"));
         SmGui::FillWidth();
-        if (SmGui::SliderInt(CONCAT("##_kcsdr_att_", _this->name), &_this->att, 0, 31)) {
+        if (SmGui::SliderInt(CONCAT(trans::tr("##_kcsdr_att_"), _this->name), &_this->att, 0, 31)) {
             if (_this->running) {
                 kcsdr_set_attenuation(_this->openDev, KCSDR_DIR_RX, _this->att);
             }
             // TODO: Save
         }
 
-        SmGui::LeftLabel("Gain");
+        SmGui::LeftLabel(trans::tr("Gain"));
         SmGui::FillWidth();
-        if (SmGui::SliderInt(CONCAT("##_kcsdr_gain_", _this->name), &_this->gain, 0, 31)) {
+        if (SmGui::SliderInt(CONCAT(trans::tr("##_kcsdr_gain_"), _this->name), &_this->gain, 0, 31)) {
             if (_this->running) {
                 kcsdr_set_amp_gain(_this->openDev, KCSDR_DIR_RX, _this->gain);
             }
             // TODO: Save
         }
 
-        SmGui::LeftLabel("External Gain");
+        SmGui::LeftLabel(trans::tr("External Gain"));
         SmGui::FillWidth();
-        if (SmGui::SliderInt(CONCAT("##_kcsdr_ext_gain_", _this->name), &_this->extGain, 0, 31)) {
+        if (SmGui::SliderInt(CONCAT(trans::tr("##_kcsdr_ext_gain_"), _this->name), &_this->extGain, 0, 31)) {
             if (_this->running) {
                 kcsdr_set_rx_ext_amp_gain(_this->openDev, _this->extGain);
             }

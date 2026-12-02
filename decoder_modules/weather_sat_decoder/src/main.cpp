@@ -6,7 +6,6 @@
 #include <signal_path/signal_path.h>
 #include <module.h>
 
-#include <dsp/pll.h>
 #include <dsp/stream.h>
 #include <dsp/demodulator.h>
 #include <dsp/window.h>
@@ -20,6 +19,7 @@
 
 #include <sat_decoder.h>
 #include <noaa_hrpt_decoder.h>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -112,7 +112,7 @@ private:
 
         _this->decoder->drawMenu(menuWidth);
 
-        ImGui::Button("Record##testdsdfsds", ImVec2(menuWidth, 0));
+        ImGui::Button(trans::tr("Record##testdsdfsds"), ImVec2(menuWidth, 0));
 
         if (!_this->enabled) { style::endDisabled(); }
     }

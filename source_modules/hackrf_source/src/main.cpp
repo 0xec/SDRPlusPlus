@@ -1,4 +1,5 @@
 #include <utils/flog.h>
+#include <utils/translation.h>
 #include <module.h>
 #include <gui/gui.h>
 #include <signal_path/signal_path.h>
@@ -302,7 +303,7 @@ private:
         if (_this->running) { SmGui::BeginDisabled(); }
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##_hackrf_dev_sel_", _this->name), &_this->devId, _this->devListTxt.c_str())) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_hackrf_dev_sel_"), _this->name), &_this->devId, _this->devListTxt.c_str())) {
             _this->selectBySerial(_this->devList[_this->devId]);
             core::setInputSampleRate(_this->sampleRate);
             config.acquire();
@@ -310,7 +311,7 @@ private:
             config.release(true);
         }
 
-        if (SmGui::Combo(CONCAT("##_hackrf_sr_sel_", _this->name), &_this->srId, sampleRatesTxt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_hackrf_sr_sel_"), _this->name), &_this->srId, sampleRatesTxt)) {
             _this->sampleRate = sampleRates[_this->srId];
             core::setInputSampleRate(_this->sampleRate);
             config.acquire();
@@ -321,7 +322,7 @@ private:
         SmGui::SameLine();
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Button(CONCAT("Refresh##_hackrf_refr_", _this->name))) {
+        if (SmGui::Button(CONCAT(trans::tr("Refresh##_hackrf_refr_"), _this->name))) {
             _this->refresh();
             _this->selectBySerial(_this->selectedSerial);
             core::setInputSampleRate(_this->sampleRate);
@@ -329,9 +330,9 @@ private:
 
         if (_this->running) { SmGui::EndDisabled(); }
 
-        SmGui::LeftLabel("Bandwidth");
+        SmGui::LeftLabel(trans::tr("Bandwidth"));
         SmGui::FillWidth();
-        if (SmGui::Combo(CONCAT("##_hackrf_bw_sel_", _this->name), &_this->bwId, bandwidthsTxt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_hackrf_bw_sel_"), _this->name), &_this->bwId, bandwidthsTxt)) {
             if (_this->running) {
                 hackrf_set_baseband_filter_bandwidth(_this->openDev, _this->bandwidthIdToBw(_this->bwId));
             }
@@ -340,9 +341,9 @@ private:
             config.release(true);
         }
 
-        SmGui::LeftLabel("LNA Gain");
+        SmGui::LeftLabel(trans::tr("LNA Gain"));
         SmGui::FillWidth();
-        if (SmGui::SliderFloatWithSteps(CONCAT("##_hackrf_lna_", _this->name), &_this->lna, 0, 40, 8, SmGui::FMT_STR_FLOAT_DB_NO_DECIMAL)) {
+        if (SmGui::SliderFloatWithSteps(CONCAT(trans::tr("##_hackrf_lna_"), _this->name), &_this->lna, 0, 40, 8, SmGui::FMT_STR_FLOAT_DB_NO_DECIMAL)) {
             if (_this->running) {
                 hackrf_set_lna_gain(_this->openDev, _this->lna);
             }
@@ -351,9 +352,9 @@ private:
             config.release(true);
         }
 
-        SmGui::LeftLabel("VGA Gain");
+        SmGui::LeftLabel(trans::tr("VGA Gain"));
         SmGui::FillWidth();
-        if (SmGui::SliderFloatWithSteps(CONCAT("##_hackrf_vga_", _this->name), &_this->vga, 0, 62, 2, SmGui::FMT_STR_FLOAT_DB_NO_DECIMAL)) {
+        if (SmGui::SliderFloatWithSteps(CONCAT(trans::tr("##_hackrf_vga_"), _this->name), &_this->vga, 0, 62, 2, SmGui::FMT_STR_FLOAT_DB_NO_DECIMAL)) {
             if (_this->running) {
                 hackrf_set_vga_gain(_this->openDev, _this->vga);
             }
@@ -362,7 +363,7 @@ private:
             config.release(true);
         }
 
-        if (SmGui::Checkbox(CONCAT("Bias-T##_hackrf_bt_", _this->name), &_this->biasT)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("Bias-T##_hackrf_bt_"), _this->name), &_this->biasT)) {
             if (_this->running) {
                 hackrf_set_antenna_enable(_this->openDev, _this->biasT);
             }
@@ -371,7 +372,7 @@ private:
             config.release(true);
         }
 
-        if (SmGui::Checkbox(CONCAT("Amp Enabled##_hackrf_amp_", _this->name), &_this->amp)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("Amp Enabled##_hackrf_amp_"), _this->name), &_this->amp)) {
             if (_this->running) {
                 hackrf_set_amp_enable(_this->openDev, _this->amp);
             }

@@ -10,6 +10,7 @@
 #include <config.h>
 #include <cctype>
 #include <radio_interface.h>
+#include <utils/translation.h>
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
 SDRPP_MOD_INFO{
@@ -113,23 +114,23 @@ private:
         float menuWidth = ImGui::GetContentRegionAvail().x;
 
         if (_this->running) { style::beginDisabled(); }
-        if (ImGui::InputText(CONCAT("##_rigctl_cli_host_", _this->name), _this->host, 1023)) {
+        if (ImGui::InputText(CONCAT(trans::tr("##_rigctl_cli_host_"), _this->name), _this->host, 1023)) {
             config.acquire();
             config.conf[_this->name]["host"] = std::string(_this->host);
             config.release(true);
         }
         ImGui::SameLine();
         ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
-        if (ImGui::InputInt(CONCAT("##_rigctl_cli_port_", _this->name), &_this->port, 0, 0)) {
+        if (ImGui::InputInt(CONCAT(trans::tr("##_rigctl_cli_port_"), _this->name), &_this->port, 0, 0)) {
             config.acquire();
             config.conf[_this->name]["port"] = _this->port;
             config.release(true);
         }
         if (_this->running) { style::endDisabled(); }
 
-        ImGui::LeftLabel("IF Frequency");
+        ImGui::LeftLabel(trans::tr("IF Frequency"));
         ImGui::FillWidth();
-        if (ImGui::InputDouble(CONCAT("##_rigctl_if_freq_", _this->name), &_this->ifFreq, 100.0, 100000.0, "%.0f")) {
+        if (ImGui::InputDouble(CONCAT(trans::tr("##_rigctl_if_freq_"), _this->name), &_this->ifFreq, 100.0, 100000.0, "%.0f")) {
             if (_this->running) {
                 sigpath::sourceManager.setPanadapterIF(_this->ifFreq);
             }
@@ -139,23 +140,23 @@ private:
         }
 
         ImGui::FillWidth();
-        if (_this->running && ImGui::Button(CONCAT("Stop##_rigctl_cli_stop_", _this->name), ImVec2(menuWidth, 0))) {
+        if (_this->running && ImGui::Button(CONCAT(trans::tr("Stop##_rigctl_cli_stop_"), _this->name), ImVec2(menuWidth, 0))) {
             _this->stop();
         }
-        else if (!_this->running && ImGui::Button(CONCAT("Start##_rigctl_cli_stop_", _this->name), ImVec2(menuWidth, 0))) {
+        else if (!_this->running && ImGui::Button(CONCAT(trans::tr("Start##_rigctl_cli_stop_"), _this->name), ImVec2(menuWidth, 0))) {
             _this->start();
         }
 
-        ImGui::TextUnformatted("Status:");
+        ImGui::TextUnformatted(trans::tr("Status:"));
         ImGui::SameLine();
         if (_this->client && _this->client->isOpen() && _this->running) {
-            ImGui::TextColored(ImVec4(0.0, 1.0, 0.0, 1.0), "Connected");
+            ImGui::TextColored(ImVec4(0.0, 1.0, 0.0, 1.0),trans::tr("Connected"));
         }
         else if (_this->client && _this->running) {
-            ImGui::TextColored(ImVec4(1.0, 1.0, 0.0, 1.0), "Disconnected");
+            ImGui::TextColored(ImVec4(1.0, 1.0, 0.0, 1.0),trans::tr("Disconnected"));
         }
         else {
-            ImGui::TextUnformatted("Idle");
+            ImGui::TextUnformatted(trans::tr("Idle"));
         }
     }
 

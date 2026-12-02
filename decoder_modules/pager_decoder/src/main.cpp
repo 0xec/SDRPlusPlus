@@ -10,6 +10,7 @@
 #include "decoder.h"
 #include "pocsag/decoder.h"
 #include "flex/decoder.h"
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -121,7 +122,7 @@ private:
 
         if (!_this->enabled) { style::beginDisabled(); }
 
-        ImGui::LeftLabel("Protocol");
+        ImGui::LeftLabel(trans::tr("Protocol"));
         ImGui::FillWidth();
         if (ImGui::Combo(("##pager_decoder_proto_" + _this->name).c_str(), &_this->protoId, _this->protocols.txt)) {
             _this->selectProtocol(_this->protocols.value(_this->protoId));
@@ -129,8 +130,8 @@ private:
 
         if (_this->decoder) { _this->decoder->showMenu(); }
 
-        ImGui::Button(("Record##pager_decoder_show_" + _this->name).c_str(), ImVec2(menuWidth, 0));
-        ImGui::Button(("Show Messages##pager_decoder_show_" + _this->name).c_str(), ImVec2(menuWidth, 0));
+        ImGui::Button(trans::tr(("Record##pager_decoder_show_" + _this->name).c_str()), ImVec2(menuWidth, 0));
+        ImGui::Button(trans::tr(("Show Messages##pager_decoder_show_" + _this->name).c_str()), ImVec2(menuWidth, 0));
 
         if (!_this->enabled) { style::endDisabled(); }
     }

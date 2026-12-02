@@ -1,4 +1,5 @@
 #include <imgui.h>
+#include <utils/translation.h>
 #include <utils/flog.h>
 #include <module.h>
 #include <gui/gui.h>
@@ -335,12 +336,12 @@ private:
 
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##_spectran_dev_", _this->name), &_this->devId, _this->devList.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_spectran_dev_"), _this->name), &_this->devId, _this->devList.txt)) {
             _this->selectSerial(_this->devList.key(_this->devId));
             core::setInputSampleRate(_this->samplerate.effective);
         }
         
-        if (SmGui::Combo(CONCAT("##_spectran_sr_", _this->name), &_this->srId, _this->sampleRateList.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_spectran_sr_"), _this->name), &_this->srId, _this->sampleRateList.txt)) {
             _this->samplerate = _this->sampleRateList.value(_this->srId);
             core::setInputSampleRate(_this->samplerate.effective);
         }
@@ -348,7 +349,7 @@ private:
         SmGui::SameLine();
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Button(CONCAT("Refresh##_spectran_refr_", _this->name))) {
+        if (SmGui::Button(CONCAT(trans::tr("Refresh##_spectran_refr_"), _this->name))) {
             _this->refresh();
             _this->selectSerial(_this->selectedSerial);
             core::setInputSampleRate(_this->samplerate.effective);
@@ -356,9 +357,9 @@ private:
 
         if (_this->running) { SmGui::EndDisabled(); }
 
-        SmGui::LeftLabel("USB Compression");
+        SmGui::LeftLabel(trans::tr("USB Compression"));
         SmGui::FillWidth();
-        if (SmGui::Combo(CONCAT("##_spectran_comp_", _this->name), &_this->compId, _this->compList.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_spectran_comp_"), _this->name), &_this->compId, _this->compList.txt)) {
             if (_this->running) {
                 AARTSAAPI_Config config;
                 AARTSAAPI_ConfigFind(&_this->dev, &_this->croot, &config, L"device/usbcompression");
@@ -366,9 +367,9 @@ private:
             }
         }
 
-        SmGui::LeftLabel("AGC Mode");
+        SmGui::LeftLabel(trans::tr("AGC Mode"));
         SmGui::FillWidth();
-        if (SmGui::Combo(CONCAT("##_spectran_agc_", _this->name), &_this->agcModeId, _this->agcModeList.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_spectran_agc_"), _this->name), &_this->agcModeId, _this->agcModeList.txt)) {
             if (_this->running) {
                 AARTSAAPI_Config config;
                 AARTSAAPI_ConfigFind(&_this->dev, &_this->croot, &config, L"device/gaincontrol");
@@ -377,9 +378,9 @@ private:
         }
         
         if (_this->agcModeId) { SmGui::BeginDisabled(); }
-        SmGui::LeftLabel("Ref Level");
+        SmGui::LeftLabel(trans::tr("Ref Level"));
         SmGui::FillWidth();
-        if (SmGui::SliderFloatWithSteps(CONCAT("##_spectran_ref_", _this->name), &_this->refLevel, _this->minRef, _this->maxRef, _this->refStep, SmGui::FMT_STR_FLOAT_DB_ONE_DECIMAL)) {
+        if (SmGui::SliderFloatWithSteps(CONCAT(trans::tr("##_spectran_ref_"), _this->name), &_this->refLevel, _this->minRef, _this->maxRef, _this->refStep, SmGui::FMT_STR_FLOAT_DB_ONE_DECIMAL)) {
             if (_this->running) {
                 AARTSAAPI_Config config;
                 AARTSAAPI_ConfigFind(&_this->dev, &_this->croot, &config, L"main/reflevel");
@@ -388,13 +389,13 @@ private:
         }
         if (_this->agcModeId) { SmGui::EndDisabled(); }
 
-        if (SmGui::Checkbox(CONCAT("Amp##_spectran_amp_", _this->name), &_this->amp)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("Amp##_spectran_amp_"), _this->name), &_this->amp)) {
             if (_this->running) {
                 _this->updateAmps();
             }
         }
 
-        if (SmGui::Checkbox(CONCAT("Preamp##_spectran_preamp_", _this->name), &_this->preAmp)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("Preamp##_spectran_preamp_"), _this->name), &_this->preAmp)) {
             if (_this->running) {
                 _this->updateAmps();
             }

@@ -3,6 +3,7 @@
 #include <gui/gui.h>
 #include <core.h>
 #include <gui/style.h>
+#include <utils/translation.h>
 
 namespace bandplanmenu {
     int bandplanId;
@@ -45,7 +46,7 @@ namespace bandplanmenu {
         }
         ImGui::PopItemWidth();
 
-        ImGui::LeftLabel("Position");
+        ImGui::LeftLabel(trans::tr("Position"));
         ImGui::SetNextItemWidth(menuColumnWidth - ImGui::GetCursorPosX());
         if (ImGui::Combo("##_bandplan_pos_", &bandPlanPos, bandPlanPosTxt)) {
             gui::waterfall.setBandPlanPos(bandPlanPos);
@@ -54,14 +55,14 @@ namespace bandplanmenu {
             core::configManager.release(true);
         }
 
-        if (ImGui::Checkbox("Enabled", &bandPlanEnabled)) {
+        if (ImGui::Checkbox(trans::tr("Enabled"), &bandPlanEnabled)) {
             bandPlanEnabled ? gui::waterfall.showBandplan() : gui::waterfall.hideBandplan();
             core::configManager.acquire();
             core::configManager.conf["bandPlanEnabled"] = bandPlanEnabled;
             core::configManager.release(true);
         }
         bandplan::BandPlan_t plan = bandplan::bandplans[bandplan::bandplanNames[bandplanId]];
-        ImGui::Text("Country: %s (%s)", plan.countryName.c_str(), plan.countryCode.c_str());
-        ImGui::Text("Author: %s", plan.authorName.c_str());
+        ImGui::Text(trans::tr("Country: %s (%s)"), plan.countryName.c_str(), plan.countryCode.c_str());
+        ImGui::Text(trans::tr("Author: %s"), plan.authorName.c_str());
     }
 };

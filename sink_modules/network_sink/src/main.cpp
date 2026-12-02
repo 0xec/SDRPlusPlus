@@ -11,6 +11,7 @@
 #include <config.h>
 #include <gui/style.h>
 #include <core.h>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -128,22 +129,22 @@ public:
         bool listening = (listener && listener->isListening()) || (conn && conn->isOpen());
 
         if (listening) { style::beginDisabled(); }
-        if (ImGui::InputText(CONCAT("##_network_sink_host_", _streamName), hostname, 1023)) {
+        if (ImGui::InputText(CONCAT(trans::tr("##_network_sink_host_"), _streamName), hostname, 1023)) {
             config.acquire();
             config.conf[_streamName]["hostname"] = hostname;
             config.release(true);
         }
         ImGui::SameLine();
         ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
-        if (ImGui::InputInt(CONCAT("##_network_sink_port_", _streamName), &port, 0, 0)) {
+        if (ImGui::InputInt(CONCAT(trans::tr("##_network_sink_port_"), _streamName), &port, 0, 0)) {
             config.acquire();
             config.conf[_streamName]["port"] = port;
             config.release(true);
         }
 
-        ImGui::LeftLabel("Protocol");
+        ImGui::LeftLabel(trans::tr("Protocol"));
         ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
-        if (ImGui::Combo(CONCAT("##_network_sink_mode_", _streamName), &modeId, sinkModesTxt)) {
+        if (ImGui::Combo(CONCAT(trans::tr("##_network_sink_mode_"), _streamName), &modeId, sinkModesTxt)) {
             config.acquire();
             config.conf[_streamName]["protocol"] = modeId;
             config.release(true);
@@ -151,9 +152,9 @@ public:
 
         if (listening) { style::endDisabled(); }
 
-        ImGui::LeftLabel("Samplerate");
+        ImGui::LeftLabel(trans::tr("Samplerate"));
         ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
-        if (ImGui::Combo(CONCAT("##_network_sink_sr_", _streamName), &srId, sampleRatesTxt.c_str())) {
+        if (ImGui::Combo(CONCAT(trans::tr("##_network_sink_sr_"), _streamName), &srId, sampleRatesTxt.c_str())) {
             sampleRate = sampleRates[srId];
             _stream->setSampleRate(sampleRate);
             packer.setSampleCount(sampleRate / 60);
@@ -162,7 +163,7 @@ public:
             config.release(true);
         }
 
-        if (ImGui::Checkbox(CONCAT("Stereo##_network_sink_stereo_", _streamName), &stereo)) {
+        if (ImGui::Checkbox(CONCAT(trans::tr("Stereo##_network_sink_stereo_"), _streamName), &stereo)) {
             stop();
             start();
             config.acquire();
@@ -170,29 +171,29 @@ public:
             config.release(true);
         }
 
-        if (listening && ImGui::Button(CONCAT("Stop##_network_sink_stop_", _streamName), ImVec2(menuWidth, 0))) {
+        if (listening && ImGui::Button(CONCAT(trans::tr("Stop##_network_sink_stop_"), _streamName), ImVec2(menuWidth, 0))) {
             stopServer();
             config.acquire();
             config.conf[_streamName]["listening"] = false;
             config.release(true);
         }
-        else if (!listening && ImGui::Button(CONCAT("Start##_network_sink_stop_", _streamName), ImVec2(menuWidth, 0))) {
+        else if (!listening && ImGui::Button(CONCAT(trans::tr("Start##_network_sink_stop_"), _streamName), ImVec2(menuWidth, 0))) {
             startServer();
             config.acquire();
             config.conf[_streamName]["listening"] = true;
             config.release(true);
         }
 
-        ImGui::TextUnformatted("Status:");
+        ImGui::TextUnformatted(trans::tr("Status:"));
         ImGui::SameLine();
         if (conn && conn->isOpen()) {
             ImGui::TextColored(ImVec4(0.0, 1.0, 0.0, 1.0), (modeId == SINK_MODE_TCP) ? "Connected" : "Sending");
         }
         else if (listening) {
-            ImGui::TextColored(ImVec4(1.0, 1.0, 0.0, 1.0), "Listening");
+            ImGui::TextColored(ImVec4(1.0, 1.0, 0.0, 1.0),trans::tr("Listening"));
         }
         else {
-            ImGui::TextUnformatted("Idle");
+            ImGui::TextUnformatted(trans::tr("Idle"));
         }
     }
 

@@ -1,4 +1,5 @@
 #include <imgui.h>
+#include <utils/translation.h>
 #include <utils/flog.h>
 #include <module.h>
 #include <gui/gui.h>
@@ -342,7 +343,7 @@ private:
 
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##_airspy_dev_sel_", _this->name), &_this->devId, _this->devListTxt.c_str())) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_airspy_dev_sel_"), _this->name), &_this->devId, _this->devListTxt.c_str())) {
             _this->selectBySerial(_this->devList[_this->devId]);
             core::setInputSampleRate(_this->sampleRate);
             if (_this->selectedSerStr != "") {
@@ -352,7 +353,7 @@ private:
             }
         }
 
-        if (SmGui::Combo(CONCAT("##_airspy_sr_sel_", _this->name), &_this->srId, _this->sampleRateListTxt.c_str())) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_airspy_sr_sel_"), _this->name), &_this->srId, _this->sampleRateListTxt.c_str())) {
             _this->sampleRate = _this->sampleRateList[_this->srId];
             core::setInputSampleRate(_this->sampleRate);
             if (_this->selectedSerStr != "") {
@@ -365,7 +366,7 @@ private:
         SmGui::SameLine();
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Button(CONCAT("Refresh##_airspy_refr_", _this->name))) {
+        if (SmGui::Button(CONCAT(trans::tr("Refresh##_airspy_refr_"), _this->name))) {
             _this->refresh();
             config.acquire();
             std::string devSerial = config.conf["device"];
@@ -377,9 +378,9 @@ private:
         if (_this->running) { SmGui::EndDisabled(); }
 
         SmGui::BeginGroup();
-        SmGui::Columns(3, CONCAT("AirspyGainModeColumns##_", _this->name), false);
+        SmGui::Columns(3, CONCAT(trans::tr("AirspyGainModeColumns##_"), _this->name), false);
         SmGui::ForceSync();
-        if (SmGui::RadioButton(CONCAT("Sensitive##_airspy_gm_", _this->name), _this->gainMode == 0)) {
+        if (SmGui::RadioButton(CONCAT(trans::tr("Sensitive##_airspy_gm_"), _this->name), _this->gainMode == 0)) {
             _this->gainMode = 0;
             if (_this->running) {
                 airspy_set_lna_agc(_this->openDev, 0);
@@ -394,7 +395,7 @@ private:
         }
         SmGui::NextColumn();
         SmGui::ForceSync();
-        if (SmGui::RadioButton(CONCAT("Linear##_airspy_gm_", _this->name), _this->gainMode == 1)) {
+        if (SmGui::RadioButton(CONCAT(trans::tr("Linear##_airspy_gm_"), _this->name), _this->gainMode == 1)) {
             _this->gainMode = 1;
             if (_this->running) {
                 airspy_set_lna_agc(_this->openDev, 0);
@@ -409,7 +410,7 @@ private:
         }
         SmGui::NextColumn();
         SmGui::ForceSync();
-        if (SmGui::RadioButton(CONCAT("Free##_airspy_gm_", _this->name), _this->gainMode == 2)) {
+        if (SmGui::RadioButton(CONCAT(trans::tr("Free##_airspy_gm_"), _this->name), _this->gainMode == 2)) {
             _this->gainMode = 2;
             if (_this->running) {
                 if (_this->lnaAgc) {
@@ -434,15 +435,15 @@ private:
                 config.release(true);
             }
         }
-        SmGui::Columns(1, CONCAT("EndAirspyGainModeColumns##_", _this->name), false);
+        SmGui::Columns(1, CONCAT(trans::tr("EndAirspyGainModeColumns##_"), _this->name), false);
         SmGui::EndGroup();
 
         // Gain menus
 
         if (_this->gainMode == 0) {
-            SmGui::LeftLabel("Gain");
+            SmGui::LeftLabel(trans::tr("Gain"));
             SmGui::FillWidth();
-            if (SmGui::SliderInt(CONCAT("##_airspy_sens_gain_", _this->name), &_this->sensitiveGain, 0, 21)) {
+            if (SmGui::SliderInt(CONCAT(trans::tr("##_airspy_sens_gain_"), _this->name), &_this->sensitiveGain, 0, 21)) {
                 if (_this->running) {
                     airspy_set_sensitivity_gain(_this->openDev, _this->sensitiveGain);
                 }
@@ -454,9 +455,9 @@ private:
             }
         }
         else if (_this->gainMode == 1) {
-            SmGui::LeftLabel("Gain");
+            SmGui::LeftLabel(trans::tr("Gain"));
             SmGui::FillWidth();
-            if (SmGui::SliderInt(CONCAT("##_airspy_lin_gain_", _this->name), &_this->linearGain, 0, 21)) {
+            if (SmGui::SliderInt(CONCAT(trans::tr("##_airspy_lin_gain_"), _this->name), &_this->linearGain, 0, 21)) {
                 if (_this->running) {
                     airspy_set_linearity_gain(_this->openDev, _this->linearGain);
                 }
@@ -470,9 +471,9 @@ private:
         else if (_this->gainMode == 2) {
             // TODO: Switch to a table for alignment
             if (_this->lnaAgc) { SmGui::BeginDisabled(); }
-            SmGui::LeftLabel("LNA Gain");
+            SmGui::LeftLabel(trans::tr("LNA Gain"));
             SmGui::FillWidth();
-            if (SmGui::SliderInt(CONCAT("##_airspy_lna_gain_", _this->name), &_this->lnaGain, 0, 15)) {
+            if (SmGui::SliderInt(CONCAT(trans::tr("##_airspy_lna_gain_"), _this->name), &_this->lnaGain, 0, 15)) {
                 if (_this->running) {
                     airspy_set_lna_gain(_this->openDev, _this->lnaGain);
                 }
@@ -485,9 +486,9 @@ private:
             if (_this->lnaAgc) { SmGui::EndDisabled(); }
 
             if (_this->mixerAgc) { SmGui::BeginDisabled(); }
-            SmGui::LeftLabel("Mixer Gain");
+            SmGui::LeftLabel(trans::tr("Mixer Gain"));
             SmGui::FillWidth();
-            if (SmGui::SliderInt(CONCAT("##_airspy_mix_gain_", _this->name), &_this->mixerGain, 0, 15)) {
+            if (SmGui::SliderInt(CONCAT(trans::tr("##_airspy_mix_gain_"), _this->name), &_this->mixerGain, 0, 15)) {
                 if (_this->running) {
                     airspy_set_mixer_gain(_this->openDev, _this->mixerGain);
                 }
@@ -499,9 +500,9 @@ private:
             }
             if (_this->mixerAgc) { SmGui::EndDisabled(); }
 
-            SmGui::LeftLabel("VGA Gain");
+            SmGui::LeftLabel(trans::tr("VGA Gain"));
             SmGui::FillWidth();
-            if (SmGui::SliderInt(CONCAT("##_airspy_vga_gain_", _this->name), &_this->vgaGain, 0, 15)) {
+            if (SmGui::SliderInt(CONCAT(trans::tr("##_airspy_vga_gain_"), _this->name), &_this->vgaGain, 0, 15)) {
                 if (_this->running) {
                     airspy_set_vga_gain(_this->openDev, _this->vgaGain);
                 }
@@ -514,7 +515,7 @@ private:
 
             // AGC Control
             SmGui::ForceSync();
-            if (SmGui::Checkbox(CONCAT("LNA AGC##_airspy_", _this->name), &_this->lnaAgc)) {
+            if (SmGui::Checkbox(CONCAT(trans::tr("LNA AGC##_airspy_"), _this->name), &_this->lnaAgc)) {
                 if (_this->running) {
                     if (_this->lnaAgc) {
                         airspy_set_lna_agc(_this->openDev, 1);
@@ -531,7 +532,7 @@ private:
                 }
             }
             SmGui::ForceSync();
-            if (SmGui::Checkbox(CONCAT("Mixer AGC##_airspy_", _this->name), &_this->mixerAgc)) {
+            if (SmGui::Checkbox(CONCAT(trans::tr("Mixer AGC##_airspy_"), _this->name), &_this->mixerAgc)) {
                 if (_this->running) {
                     if (_this->mixerAgc) {
                         airspy_set_mixer_agc(_this->openDev, 1);
@@ -550,7 +551,7 @@ private:
         }
 
         // Bias T
-        if (SmGui::Checkbox(CONCAT("Bias T##_airspy_", _this->name), &_this->biasT)) {
+        if (SmGui::Checkbox(CONCAT(trans::tr("Bias T##_airspy_"), _this->name), &_this->biasT)) {
             if (_this->running) {
                 airspy_set_rf_bias(_this->openDev, _this->biasT);
             }

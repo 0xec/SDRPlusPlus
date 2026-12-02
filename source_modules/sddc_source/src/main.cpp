@@ -7,6 +7,7 @@
 #include <utils/optionlist.h>
 #include <atomic>
 #include <sddc.h>
+#include <utils/translation.h>
 
 SDRPP_MOD_INFO{
     /* Name:            */ "sddc_source",
@@ -324,7 +325,7 @@ private:
 
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##_sddc_dev_sel_", _this->name), &_this->devId, _this->devices.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_sddc_dev_sel_"), _this->name), &_this->devId, _this->devices.txt)) {
             _this->select(_this->devices.key(_this->devId));
             core::setInputSampleRate(_this->sampleRate);
             config.acquire();
@@ -332,7 +333,7 @@ private:
             config.release(true);
         }
 
-        if (SmGui::Combo(CONCAT("##_sddc_sr_sel_", _this->name), &_this->srId, _this->samplerates.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_sddc_sr_sel_"), _this->name), &_this->srId, _this->samplerates.txt)) {
             _this->sampleRate = _this->samplerates.value(_this->srId);
             core::setInputSampleRate(_this->sampleRate);
             if (!_this->selectedSerial.empty()) {
@@ -345,15 +346,15 @@ private:
         SmGui::SameLine();
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Button(CONCAT("Refresh##_sddc_refr_", _this->name))) {
+        if (SmGui::Button(CONCAT(trans::tr("Refresh##_sddc_refr_"), _this->name))) {
             _this->refresh();
             _this->select(_this->selectedSerial);
             core::setInputSampleRate(_this->sampleRate);
         }
 
-        // SmGui::LeftLabel("Antenna Port");
+        // SmGui::LeftLabel(trans::tr("Antenna Port"));
         // SmGui::FillWidth();
-        // if (SmGui::Combo(CONCAT("##_sddc_port_", _this->name), &_this->portId, _this->ports.txt)) {
+        // if (SmGui::Combo(CONCAT(trans::tr("##_sddc_port_"), _this->name), &_this->portId, _this->ports.txt)) {
         //     if (!_this->selectedSerial.empty()) {
         //         config.acquire();
         //         config.conf["devices"][_this->selectedSerial]["port"] = _this->ports.key(_this->portId);
@@ -364,9 +365,9 @@ private:
         if (_this->running) { SmGui::EndDisabled(); }
 
         // if (_this->port == PORT_RF) {
-        //     SmGui::LeftLabel("LNA Gain");
+        //     SmGui::LeftLabel(trans::tr("LNA Gain"));
         //     SmGui::FillWidth();
-        //     if (SmGui::SliderInt(CONCAT("##_sddc_lna_gain_", _this->name), &_this->lnaGain, FOBOS_LNA_GAIN_MIN, FOBOS_LNA_GAIN_MAX)) {
+        //     if (SmGui::SliderInt(CONCAT(trans::tr("##_sddc_lna_gain_"), _this->name), &_this->lnaGain, FOBOS_LNA_GAIN_MIN, FOBOS_LNA_GAIN_MAX)) {
         //         if (_this->running) {
         //             fobos_rx_set_lna_gain(_this->openDev, _this->lnaGain);
         //         }
@@ -377,9 +378,9 @@ private:
         //         }
         //     }
 
-        //     SmGui::LeftLabel("VGA Gain");
+        //     SmGui::LeftLabel(trans::tr("VGA Gain"));
         //     SmGui::FillWidth();
-        //     if (SmGui::SliderInt(CONCAT("##_sddc_vga_gain_", _this->name), &_this->vgaGain, FOBOS_VGA_GAIN_MIN, FOBOS_VGA_GAIN_MAX)) {
+        //     if (SmGui::SliderInt(CONCAT(trans::tr("##_sddc_vga_gain_"), _this->name), &_this->vgaGain, FOBOS_VGA_GAIN_MIN, FOBOS_VGA_GAIN_MAX)) {
         //         if (_this->running) {
         //             fobos_rx_set_vga_gain(_this->openDev, _this->vgaGain);
         //         }

@@ -11,6 +11,7 @@
 #include <dsp/buffer/reshaper.h>
 #include <gui/dialogs/dialog_box.h>
 #include <core.h>
+#include <utils/translation.h>
 
 SDRPP_MOD_INFO{
     /* Name:            */ "iq_exporter",
@@ -279,7 +280,7 @@ private:
 
         // Error message box
         ImGui::GenericDialog("##iq_exporter_err_", _this->showError, GENERIC_DIALOG_BUTTONS_OK, [=](){
-            ImGui::Text("Error: %s", _this->errorStr.c_str());
+            ImGui::Text(trans::tr("Error: %s"), _this->errorStr.c_str());
         });
         
         if (!_this->enabled) { ImGui::BeginDisabled(); }
@@ -287,7 +288,7 @@ private:
         if (_this->running) { ImGui::BeginDisabled(); }
 
         // Mode selector
-        ImGui::LeftLabel("Mode");
+        ImGui::LeftLabel(trans::tr("Mode"));
         ImGui::FillWidth();
         if (ImGui::Combo(("##iq_exporter_mode_" + _this->name).c_str(), &_this->modeId, _this->modes.txt)) {
             _this->setMode(_this->modes.value(_this->modeId));
@@ -298,7 +299,7 @@ private:
 
         // In VFO mode, show samplerate selector
         if (_this->mode == MODE_VFO) {
-            ImGui::LeftLabel("Samplerate");
+            ImGui::LeftLabel(trans::tr("Samplerate"));
             ImGui::FillWidth();
             if (ImGui::Combo(("##iq_exporter_sr_" + _this->name).c_str(), &_this->srId, _this->samplerates.txt)) {
                 _this->samplerate = _this->samplerates.value(_this->srId);
@@ -313,7 +314,7 @@ private:
         }
 
         // Mode protocol selector
-        ImGui::LeftLabel("Protocol");
+        ImGui::LeftLabel(trans::tr("Protocol"));
         ImGui::FillWidth();
         if (ImGui::Combo(("##iq_exporter_proto_" + _this->name).c_str(), &_this->protoId, _this->protocols.txt)) {
             _this->proto = _this->protocols.value(_this->protoId);
@@ -323,7 +324,7 @@ private:
         }
 
         // Sample type selector
-        ImGui::LeftLabel("Sample type");
+        ImGui::LeftLabel(trans::tr("Sample type"));
         ImGui::FillWidth();
         if (ImGui::Combo(("##iq_exporter_samp_" + _this->name).c_str(), &_this->sampTypeId, _this->sampleTypes.txt)) {
             _this->sampType = _this->sampleTypes.value(_this->sampTypeId);
@@ -334,7 +335,7 @@ private:
         }
 
         // Packet size selector
-        ImGui::LeftLabel("Packet size");
+        ImGui::LeftLabel(trans::tr("Packet size"));
         ImGui::FillWidth();
         if (ImGui::Combo(("##iq_exporter_pkt_sz_" + _this->name).c_str(), &_this->packetSizeId, _this->packetSizes.txt)) {
             _this->packetSize = _this->packetSizes.value(_this->packetSizeId);
@@ -363,7 +364,7 @@ private:
 
         // Start/Stop buttons
         if (_this->running || (!_this->enabled && _this->wasRunning)) {
-            if (ImGui::Button(("Stop##iq_exporter_stop_" + _this->name).c_str(), ImVec2(menuWidth, 0))) {
+            if (ImGui::Button(trans::tr(("Stop##iq_exporter_stop_" + _this->name).c_str()), ImVec2(menuWidth, 0))) {
                 _this->stop();
                 config.acquire();
                 config.conf[_this->name]["running"] = false;
@@ -371,7 +372,7 @@ private:
             }
         }
         else {
-            if (ImGui::Button(("Start##iq_exporter_start_" + _this->name).c_str(), ImVec2(menuWidth, 0))) {
+            if (ImGui::Button(trans::tr(("Start##iq_exporter_start_" + _this->name).c_str()), ImVec2(menuWidth, 0))) {
                 _this->start();
                 config.acquire();
                 config.conf[_this->name]["running"] = true;
@@ -387,22 +388,22 @@ private:
         }
 
         // Status text
-        ImGui::TextUnformatted("Status:");
+        ImGui::TextUnformatted(trans::tr("Status:"));
         ImGui::SameLine();
         if (sockOpen) {
             ImGui::TextColored(ImVec4(0.0, 1.0, 0.0, 1.0), (_this->proto == PROTOCOL_TCP_SERVER || _this->proto == PROTOCOL_TCP_CLIENT) ? "Connected" : "Sending");
         }
         else if (_this->listener && _this->listener->listening()) {
-            ImGui::TextColored(ImVec4(1.0, 1.0, 0.0, 1.0), "Listening");
+            ImGui::TextColored(ImVec4(1.0, 1.0, 0.0, 1.0),trans::tr("Listening"));
         }
         else if (!_this->enabled) {
-            ImGui::TextUnformatted("Disabled");
+            ImGui::TextUnformatted(trans::tr("Disabled"));
         }
         else {
             // If we're idle and still supposed to be running, the server has closed the connection (TODO: kinda jank...)
             if (_this->running) { _this->stop(); }
 
-            ImGui::TextUnformatted("Idle");
+            ImGui::TextUnformatted(trans::tr("Idle"));
         }
 
         if (!_this->enabled) { ImGui::EndDisabled(); }

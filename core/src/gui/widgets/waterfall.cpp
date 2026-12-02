@@ -7,6 +7,7 @@
 #include <utils/flog.h>
 #include <gui/gui.h>
 #include <gui/style.h>
+#include <utils/translation.h>
 
 float DEFAULT_COLOR_MAP[][3] = {
     { 0x00, 0x00, 0x20 },
@@ -486,19 +487,19 @@ namespace ImGui {
                     if (ImGui::GetIO().KeyCtrl) {
                         ImGui::Separator();
                         printAndScale(_vfo->generalOffset + centerFreq, buf);
-                        ImGui::Text("Frequency: %sHz", buf);
+                        ImGui::Text(trans::tr("Frequency: %sHz"), buf);
                         printAndScale(_vfo->bandwidth, buf);
-                        ImGui::Text("Bandwidth: %sHz", buf);
-                        ImGui::Text("Bandwidth Locked: %s", _vfo->bandwidthLocked ? "Yes" : "No");
+                        ImGui::Text(trans::tr("Bandwidth: %sHz"), buf);
+                        ImGui::Text(trans::tr("Bandwidth Locked: %s"), _vfo->bandwidthLocked ? "Yes" : "No");
 
                         float strength, snr;
                         if (calculateVFOSignalInfo(waterfallVisible ? &rawFFTs[currentFFTLine * rawFFTSize] : rawFFTs, _vfo, strength, snr)) {
-                            ImGui::Text("Strength: %0.1fdBFS", strength);
-                            ImGui::Text("SNR: %0.1fdB", snr);
+                            ImGui::Text(trans::tr("Strength: %0.1fdBFS"), strength);
+                            ImGui::Text(trans::tr("SNR: %0.1fdB"), snr);
                         }
                         else {
-                            ImGui::TextUnformatted("Strength: ---.-dBFS");
-                            ImGui::TextUnformatted("SNR: ---.-dB");
+                            ImGui::TextUnformatted(trans::tr("Strength: ---.-dBFS"));
+                            ImGui::TextUnformatted(trans::tr("SNR: ---.-dB"));
                         }
                     }
 
@@ -876,7 +877,9 @@ namespace ImGui {
     float* WaterFall::getFFTBuffer() {
         if (rawFFTs == NULL) { return NULL; }
         buf_mtx.lock();
-        if (waterfallVisible) {
+        // Before the waterfall is laid out for the first time, waterfallHeight is
+        // still zero. Fall back to single-line mode instead of dividing by zero.
+        if (waterfallVisible && waterfallHeight > 0) {
             currentFFTLine--;
             fftLines++;
             currentFFTLine = ((currentFFTLine + waterfallHeight) % waterfallHeight);
@@ -887,7 +890,9 @@ namespace ImGui {
     }
 
     void WaterFall::pushFFT() {
-        if (rawFFTs == NULL) { return; }
+        // The FFT producer can start pushing before the waterfall has been laid
+        // out (eg. --autostart). Everything below needs valid layout data.
+        if (rawFFTs == NULL || latestFFT == NULL || dataWidth <= 0 || (waterfallVisible && waterfallHeight <= 0)) { return; }
         std::lock_guard<std::recursive_mutex> lck(latestFFTMtx);
         double offsetRatio = viewOffset / (wholeBandwidth / 2.0);
         int drawDataSize = (viewBandwidth / wholeBandwidth) * rawFFTSize;

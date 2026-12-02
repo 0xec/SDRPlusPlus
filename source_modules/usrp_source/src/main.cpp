@@ -12,6 +12,7 @@
 #include <uhd/usrp/multi_usrp.hpp>
 #include <utils/optionlist.h>
 #include <utils/freq_formatting.h>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -333,7 +334,7 @@ private:
 
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Combo(CONCAT("##_usrp_dev_sel_", _this->name), &_this->devId, _this->devices.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_usrp_dev_sel_"), _this->name), &_this->devId, _this->devices.txt)) {
             _this->select(_this->devices.key(_this->devId));
             core::setInputSampleRate(_this->sampleRate);
             if (!_this->selectedSer.empty()) {
@@ -343,7 +344,7 @@ private:
             }
         }
 
-        if (SmGui::Combo(CONCAT("##_usrp_sr_sel_", _this->name), &_this->srId, _this->samplerates.txt)) {
+        if (SmGui::Combo(CONCAT(trans::tr("##_usrp_sr_sel_"), _this->name), &_this->srId, _this->samplerates.txt)) {
             _this->sampleRate = _this->samplerates.key(_this->srId);
             core::setInputSampleRate(_this->sampleRate);
             if (!_this->selectedSer.empty()) {
@@ -356,17 +357,17 @@ private:
         SmGui::SameLine();
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (SmGui::Button(CONCAT("Refresh##_usrp_refr_", _this->name))) {
+        if (SmGui::Button(CONCAT(trans::tr("Refresh##_usrp_refr_"), _this->name))) {
             _this->refresh();
             _this->select(_this->selectedSer);
             core::setInputSampleRate(_this->sampleRate);
         }
 
         if (_this->channels.size() > 1) {
-            SmGui::LeftLabel("Channel");
+            SmGui::LeftLabel(trans::tr("Channel"));
             SmGui::FillWidth();
             SmGui::ForceSync();
-            if (SmGui::Combo(CONCAT("##_usrp_ch_sel_", _this->name), &_this->chanId, _this->channels.txt)) {
+            if (SmGui::Combo(CONCAT(trans::tr("##_usrp_ch_sel_"), _this->name), &_this->chanId, _this->channels.txt)) {
                 if (!_this->selectedSer.empty()) {
                     config.acquire();
                     config.conf["devices"][_this->selectedSer]["channel"] = _this->channels.key(_this->chanId);
@@ -379,9 +380,9 @@ private:
         if (_this->running) { SmGui::EndDisabled(); }
 
         if (_this->antennas.size() > 1) {
-            SmGui::LeftLabel("Antenna");
+            SmGui::LeftLabel(trans::tr("Antenna"));
             SmGui::FillWidth();
-            if (SmGui::Combo(CONCAT("##_usrp_ant_sel_", _this->name), &_this->antId, _this->antennas.txt)) {
+            if (SmGui::Combo(CONCAT(trans::tr("##_usrp_ant_sel_"), _this->name), &_this->antId, _this->antennas.txt)) {
                 if (_this->running) {
                     _this->dev->set_rx_antenna(_this->antennas.key(_this->antId), _this->chanId);
                 }
@@ -394,9 +395,9 @@ private:
         }
 
         if (_this->bandwidths.size() > 2) {
-            SmGui::LeftLabel("Bandwidth");
+            SmGui::LeftLabel(trans::tr("Bandwidth"));
             SmGui::FillWidth();
-            if (SmGui::Combo(CONCAT("##_usrp_bw_sel_", _this->name), &_this->bwId, _this->bandwidths.txt)) {
+            if (SmGui::Combo(CONCAT(trans::tr("##_usrp_bw_sel_"), _this->name), &_this->bwId, _this->bandwidths.txt)) {
                 if (_this->running) {
                     _this->setBandwidth(_this->bandwidths[_this->bwId]);
                 }
@@ -409,9 +410,9 @@ private:
         }
 
         if (_this->clockSources.size() > 1) {
-            SmGui::LeftLabel("Clock");
+            SmGui::LeftLabel(trans::tr("Clock"));
             SmGui::FillWidth();
-            if (SmGui::Combo(CONCAT("##_usrp_clk_sel_", _this->name), &_this->csId, _this->clockSources.txt)) {
+            if (SmGui::Combo(CONCAT(trans::tr("##_usrp_clk_sel_"), _this->name), &_this->csId, _this->clockSources.txt)) {
                 if (_this->running) {
                     _this->dev->set_clock_source(_this->clockSources.key(_this->csId));
                 }
@@ -423,9 +424,9 @@ private:
             }
         }
 
-        SmGui::LeftLabel("Gain");
+        SmGui::LeftLabel(trans::tr("Gain"));
         SmGui::FillWidth();
-        if (SmGui::SliderFloatWithSteps(CONCAT("##_usrp_gain_", _this->name), &_this->gain, _this->gainRange.start(), _this->gainRange.stop(), _this->gainRange.step(), SmGui::FMT_STR_FLOAT_DB_ONE_DECIMAL)) {
+        if (SmGui::SliderFloatWithSteps(CONCAT(trans::tr("##_usrp_gain_"), _this->name), &_this->gain, _this->gainRange.start(), _this->gainRange.stop(), _this->gainRange.step(), SmGui::FMT_STR_FLOAT_DB_ONE_DECIMAL)) {
             if (_this->running) {
                 _this->dev->set_rx_gain(_this->gain, _this->chanId);
             }

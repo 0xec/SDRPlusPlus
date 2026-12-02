@@ -9,6 +9,7 @@
 #include <config.h>
 #include <gui/widgets/stepped_slider.h>
 #include <gui/smgui.h>
+#include <utils/translation.h>
 
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
@@ -166,14 +167,14 @@ private:
         gui::mainWindow.playButtonLocked = !connected;
 
         if (connected) { SmGui::BeginDisabled(); }
-        if (SmGui::InputText(CONCAT("##_spyserver_srv_host_", _this->name), _this->hostname, 1023)) {
+        if (SmGui::InputText(CONCAT(trans::tr("##_spyserver_srv_host_"), _this->name), _this->hostname, 1023)) {
             config.acquire();
             config.conf["hostname"] = _this->hostname;
             config.release(true);
         }
         SmGui::SameLine();
         SmGui::FillWidth();
-        if (SmGui::InputInt(CONCAT("##_spyserver_srv_port_", _this->name), &_this->port, 0, 0)) {
+        if (SmGui::InputInt(CONCAT(trans::tr("##_spyserver_srv_port_"), _this->name), &_this->port, 0, 0)) {
             config.acquire();
             config.conf["port"] = _this->port;
             config.release(true);
@@ -183,10 +184,10 @@ private:
         if (_this->running) { SmGui::BeginDisabled(); }
         SmGui::FillWidth();
         SmGui::ForceSync();
-        if (!connected && SmGui::Button("Connect##spyserver_source")) {
+        if (!connected && SmGui::Button(trans::tr("Connect##spyserver_source"))) {
             _this->tryConnect();
         }
-        else if (connected && SmGui::Button("Disconnect##spyserver_source")) {
+        else if (connected && SmGui::Button(trans::tr("Disconnect##spyserver_source"))) {
             _this->client->close();
         }
         if (_this->running) { SmGui::EndDisabled(); }
@@ -194,7 +195,7 @@ private:
 
         if (connected) {
             if (_this->running) { style::beginDisabled(); }
-            SmGui::LeftLabel("Samplerate");
+            SmGui::LeftLabel(trans::tr("Samplerate"));
             SmGui::FillWidth();
             if (SmGui::Combo("##spyserver_source_sr", &_this->srId, _this->sampleRatesTxt.c_str())) {
                 _this->sampleRate = _this->sampleRates[_this->srId];
@@ -205,7 +206,7 @@ private:
             }
             if (_this->running) { style::endDisabled(); }
 
-            SmGui::LeftLabel("Sample bit depth");
+            SmGui::LeftLabel(trans::tr("Sample bit depth"));
             SmGui::FillWidth();
             if (SmGui::Combo("##spyserver_source_type", &_this->iqType, streamFormatStr)) {
                 int srvBits = streamFormatsBitCount[_this->iqType];
@@ -229,14 +230,14 @@ private:
                 }
             }
 
-            SmGui::Text("Status:");
+            SmGui::Text(trans::tr("Status:"));
             SmGui::SameLine();
-            ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f), "Connected (%s)", deviceTypesStr[_this->client->devInfo.DeviceType]);
+            ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f),trans::tr("Connected (%s)"), deviceTypesStr[_this->client->devInfo.DeviceType]);
         }
         else {
-            SmGui::Text("Status:");
+            SmGui::Text(trans::tr("Status:"));
             SmGui::SameLine();
-            SmGui::Text("Not connected");
+            SmGui::Text(trans::tr("Not connected"));
         }
     }
 

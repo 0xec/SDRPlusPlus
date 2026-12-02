@@ -7,9 +7,9 @@ include(${SDRPP_MODULE_CMAKE})
 
 if (MSVC)
     # Lib path
-    target_link_directories(airspyhf_source PRIVATE "C:/Program Files/PothosSDR/bin/")
+    target_link_directories(airspyhf_source PRIVATE "${POTHOS_SDR_DIR}/bin/" "${POTHOS_SDR_DIR}/lib/")
 
-    target_include_directories(airspyhf_source PUBLIC "C:/Program Files/PothosSDR/include/libairspyhf/")
+    target_include_directories(airspyhf_source PUBLIC "${POTHOS_SDR_DIR}/include/libairspyhf/")
 
     target_link_libraries(airspyhf_source PRIVATE airspyhf)
 elseif (ANDROID)

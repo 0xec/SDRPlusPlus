@@ -17,6 +17,7 @@
 #include <utils/optionlist.h>
 #include "radio_interface.h"
 #include "demod.h"
+#include <utils/translation.h>
 
 ConfigManager config;
 
@@ -194,40 +195,40 @@ private:
         float menuWidth = ImGui::GetContentRegionAvail().x;
         ImGui::BeginGroup();
 
-        ImGui::Columns(4, CONCAT("RadioModeColumns##_", _this->name), false);
-        if (ImGui::RadioButton(CONCAT("NFM##_", _this->name), _this->selectedDemodID == 0) && _this->selectedDemodID != 0) {
+        ImGui::Columns(4, CONCAT(trans::tr("RadioModeColumns##_"), _this->name), false);
+        if (ImGui::RadioButton(CONCAT(trans::tr("NFM##_"), _this->name), _this->selectedDemodID == 0) && _this->selectedDemodID != 0) {
             _this->selectDemodByID(RADIO_DEMOD_NFM);
         }
-        if (ImGui::RadioButton(CONCAT("WFM##_", _this->name), _this->selectedDemodID == 1) && _this->selectedDemodID != 1) {
+        if (ImGui::RadioButton(CONCAT(trans::tr("WFM##_"), _this->name), _this->selectedDemodID == 1) && _this->selectedDemodID != 1) {
             _this->selectDemodByID(RADIO_DEMOD_WFM);
         }
         ImGui::NextColumn();
-        if (ImGui::RadioButton(CONCAT("AM##_", _this->name), _this->selectedDemodID == 2) && _this->selectedDemodID != 2) {
+        if (ImGui::RadioButton(CONCAT(trans::tr("AM##_"), _this->name), _this->selectedDemodID == 2) && _this->selectedDemodID != 2) {
             _this->selectDemodByID(RADIO_DEMOD_AM);
         }
-        if (ImGui::RadioButton(CONCAT("DSB##_", _this->name), _this->selectedDemodID == 3) && _this->selectedDemodID != 3) {
+        if (ImGui::RadioButton(CONCAT(trans::tr("DSB##_"), _this->name), _this->selectedDemodID == 3) && _this->selectedDemodID != 3) {
             _this->selectDemodByID(RADIO_DEMOD_DSB);
         }
         ImGui::NextColumn();
-        if (ImGui::RadioButton(CONCAT("USB##_", _this->name), _this->selectedDemodID == 4) && _this->selectedDemodID != 4) {
+        if (ImGui::RadioButton(CONCAT(trans::tr("USB##_"), _this->name), _this->selectedDemodID == 4) && _this->selectedDemodID != 4) {
             _this->selectDemodByID(RADIO_DEMOD_USB);
         }
-        if (ImGui::RadioButton(CONCAT("CW##_", _this->name), _this->selectedDemodID == 5) && _this->selectedDemodID != 5) {
+        if (ImGui::RadioButton(CONCAT(trans::tr("CW##_"), _this->name), _this->selectedDemodID == 5) && _this->selectedDemodID != 5) {
             _this->selectDemodByID(RADIO_DEMOD_CW);
         };
         ImGui::NextColumn();
-        if (ImGui::RadioButton(CONCAT("LSB##_", _this->name), _this->selectedDemodID == 6) && _this->selectedDemodID != 6) {
+        if (ImGui::RadioButton(CONCAT(trans::tr("LSB##_"), _this->name), _this->selectedDemodID == 6) && _this->selectedDemodID != 6) {
             _this->selectDemodByID(RADIO_DEMOD_LSB);
         }
-        if (ImGui::RadioButton(CONCAT("RAW##_", _this->name), _this->selectedDemodID == 7) && _this->selectedDemodID != 7) {
+        if (ImGui::RadioButton(CONCAT(trans::tr("RAW##_"), _this->name), _this->selectedDemodID == 7) && _this->selectedDemodID != 7) {
             _this->selectDemodByID(RADIO_DEMOD_RAW);
         };
-        ImGui::Columns(1, CONCAT("EndRadioModeColumns##_", _this->name), false);
+        ImGui::Columns(1, CONCAT(trans::tr("EndRadioModeColumns##_"), _this->name), false);
 
         ImGui::EndGroup();
 
         if (!_this->bandwidthLocked) {
-            ImGui::LeftLabel("Bandwidth");
+            ImGui::LeftLabel(trans::tr("Bandwidth"));
             ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
             if (ImGui::InputFloat(("##_radio_bw_" + _this->name).c_str(), &_this->bandwidth, 1, 100, "%.0f")) {
                 _this->bandwidth = std::clamp<float>(_this->bandwidth, _this->minBandwidth, _this->maxBandwidth);
@@ -236,7 +237,7 @@ private:
         }
 
         // VFO snap interval
-        ImGui::LeftLabel("Snap Interval");
+        ImGui::LeftLabel(trans::tr("Snap Interval"));
         ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
         if (ImGui::InputInt(("##_radio_snap_" + _this->name).c_str(), &_this->snapInterval, 1, 100)) {
             if (_this->snapInterval < 1) { _this->snapInterval = 1; }
@@ -248,7 +249,7 @@ private:
 
         // Deemphasis mode
         if (_this->deempAllowed) {
-            ImGui::LeftLabel("De-emphasis");
+            ImGui::LeftLabel(trans::tr("De-emphasis"));
             ImGui::SetNextItemWidth(menuWidth - ImGui::GetCursorPosX());
             if (ImGui::Combo(("##_radio_wfm_deemp_" + _this->name).c_str(), &_this->deempId, _this->deempModes.txt)) {
                 _this->setDeemphasisMode(_this->deempModes[_this->deempId]);
@@ -257,14 +258,14 @@ private:
 
         // Squelch
         if (_this->squelchAllowed) {
-            ImGui::LeftLabel("Squelch Mode");
+            ImGui::LeftLabel(trans::tr("Squelch Mode"));
             ImGui::FillWidth();
             if (ImGui::Combo(("##_radio_sqelch_mode_" + _this->name).c_str(), &_this->squelchModeId, _this->squelchModes.txt)) {
                 _this->setSquelchMode(_this->squelchModes[_this->squelchModeId]);
             }
             switch (_this->squelchModes[_this->squelchModeId]) {
             case SQUELCH_MODE_POWER:
-                ImGui::LeftLabel("Squelch Level");
+                ImGui::LeftLabel(trans::tr("Squelch Level"));
                 ImGui::FillWidth();
                 if (ImGui::SliderFloat(("##_radio_sqelch_lvl_" + _this->name).c_str(), &_this->squelchLevel, _this->MIN_SQUELCH, _this->MAX_SQUELCH, "%.3fdB")) {
                     _this->setSquelchLevel(_this->squelchLevel);
@@ -273,7 +274,7 @@ private:
 
             case SQUELCH_MODE_CTCSS_MUTE:
                 if (_this->squelchModes[_this->squelchModeId] == SQUELCH_MODE_CTCSS_MUTE) {
-                    ImGui::LeftLabel("CTCSS Tone");
+                    ImGui::LeftLabel(trans::tr("CTCSS Tone"));
                     ImGui::FillWidth();
                     if (ImGui::Combo(("##_radio_ctcss_tone_" + _this->name).c_str(), &_this->ctcssToneId, _this->ctcssTones.txt)) {
                         _this->setCTCSSTone(_this->ctcssTones[_this->ctcssToneId]);
@@ -284,7 +285,7 @@ private:
 
         // Noise blanker
         if (_this->nbAllowed) {
-            if (ImGui::Checkbox(("Noise blanker (W.I.P.)##_radio_nb_ena_" + _this->name).c_str(), &_this->nbEnabled)) {
+            if (ImGui::Checkbox(trans::tr(("Noise blanker (W.I.P.)##_radio_nb_ena_" + _this->name).c_str()), &_this->nbEnabled)) {
                 _this->setNBEnabled(_this->nbEnabled);
             }
             if (!_this->nbEnabled && _this->enabled) { style::beginDisabled(); }
@@ -298,7 +299,7 @@ private:
 
         // FM IF Noise Reduction
         if (_this->FMIFNRAllowed) {
-            if (ImGui::Checkbox(("IF Noise Reduction##_radio_fmifnr_ena_" + _this->name).c_str(), &_this->FMIFNREnabled)) {
+            if (ImGui::Checkbox(trans::tr(("IF Noise Reduction##_radio_fmifnr_ena_" + _this->name).c_str()), &_this->FMIFNREnabled)) {
                 _this->setFMIFNREnabled(_this->FMIFNREnabled);
             }
             if (_this->selectedDemodID == RADIO_DEMOD_NFM) {
@@ -314,7 +315,7 @@ private:
 
         // High pass
         if (_this->highPassAllowed) {
-            if (ImGui::Checkbox(("High Pass##_radio_hpf_" + _this->name).c_str(), &_this->highPass)) {
+            if (ImGui::Checkbox(trans::tr(("High Pass##_radio_hpf_" + _this->name).c_str()), &_this->highPass)) {
                 _this->setHighPass(_this->highPass);
             }
         }
@@ -325,35 +326,35 @@ private:
         // Display the squelch diagnostics
         switch (_this->squelchModes[_this->squelchModeId]) {
         case SQUELCH_MODE_CTCSS_MUTE:
-            ImGui::TextUnformatted("Received Tone:");
+            ImGui::TextUnformatted(trans::tr("Received Tone:"));
             ImGui::SameLine();
             {
                 auto ctone = _this->ctcss.getCurrentTone();
                 auto dtone = _this->ctcssTones[_this->ctcssToneId];
                 if (ctone != dsp::noise_reduction::CTCSS_TONE_NONE) {
                     if (dtone == dsp::noise_reduction::CTCSS_TONE_ANY || ctone == dtone) {
-                        ImGui::TextColored(ImVec4(0, 1, 0, 1), "%.1fHz", dsp::noise_reduction::CTCSS_TONES[_this->ctcss.getCurrentTone()]);
+                        ImGui::TextColored(ImVec4(0, 1, 0, 1),trans::tr("%.1fHz"), dsp::noise_reduction::CTCSS_TONES[_this->ctcss.getCurrentTone()]);
                     }
                     else {
-                        ImGui::TextColored(ImVec4(1, 0, 0, 1), "%.1fHz", dsp::noise_reduction::CTCSS_TONES[_this->ctcss.getCurrentTone()]);
+                        ImGui::TextColored(ImVec4(1, 0, 0, 1),trans::tr("%.1fHz"), dsp::noise_reduction::CTCSS_TONES[_this->ctcss.getCurrentTone()]);
                     }
                 }
                 else {
-                    ImGui::TextUnformatted("None");
+                    ImGui::TextUnformatted(trans::tr("None"));
                 }
             }
             break;
             
         case SQUELCH_MODE_CTCSS_DECODE:
-            ImGui::TextUnformatted("Received Tone:");
+            ImGui::TextUnformatted(trans::tr("Received Tone:"));
             ImGui::SameLine();
             {
                 auto ctone = _this->ctcss.getCurrentTone();
                 if (ctone != dsp::noise_reduction::CTCSS_TONE_NONE) {
-                    ImGui::TextColored(ImVec4(0, 1, 0, 1), "%.1fHz", dsp::noise_reduction::CTCSS_TONES[_this->ctcss.getCurrentTone()]);
+                    ImGui::TextColored(ImVec4(0, 1, 0, 1),trans::tr("%.1fHz"), dsp::noise_reduction::CTCSS_TONES[_this->ctcss.getCurrentTone()]);
                 }
                 else {
-                    ImGui::TextUnformatted("None");
+                    ImGui::TextUnformatted(trans::tr("None"));
                 }
             }
             break;

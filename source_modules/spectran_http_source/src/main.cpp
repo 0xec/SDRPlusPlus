@@ -9,6 +9,7 @@
 #include <gui/smgui.h>
 #include <gui/widgets/stepped_slider.h>
 #include <utils/optionlist.h>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -123,14 +124,14 @@ private:
 
         if (connected) { SmGui::BeginDisabled(); }
 
-        if (SmGui::InputText(CONCAT("##spectran_http_host_", _this->name), _this->hostname, 1023)) {
+        if (SmGui::InputText(CONCAT(trans::tr("##spectran_http_host_"), _this->name), _this->hostname, 1023)) {
             config.acquire();
             config.conf["hostname"] = _this->hostname;
             config.release(true);
         }
         SmGui::SameLine();
         SmGui::FillWidth();
-        if (SmGui::InputInt(CONCAT("##spectran_http_port_", _this->name), &_this->port, 0, 0)) {
+        if (SmGui::InputInt(CONCAT(trans::tr("##spectran_http_port_"), _this->name), &_this->port, 0, 0)) {
             config.acquire();
             config.conf["port"] = _this->port;
             config.release(true);
@@ -140,21 +141,21 @@ private:
 
         if (_this->running) { style::beginDisabled(); }
         SmGui::FillWidth();
-        if (!connected && SmGui::Button("Connect##spectran_http_source")) {
+        if (!connected && SmGui::Button(trans::tr("Connect##spectran_http_source"))) {
             _this->tryConnect();
         }
-        else if (connected && SmGui::Button("Disconnect##spectran_http_source")) {
+        else if (connected && SmGui::Button(trans::tr("Disconnect##spectran_http_source"))) {
             _this->disconnect();
         }
         if (_this->running) { style::endDisabled(); }
 
-        SmGui::Text("Status:");
+        SmGui::Text(trans::tr("Status:"));
         SmGui::SameLine();
         if (connected) {
-            SmGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f), "Connected");
+            SmGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f),trans::tr("Connected"));
         }
         else {
-            SmGui::Text("Not connected");
+            SmGui::Text(trans::tr("Not connected"));
         }
     }
 

@@ -5,6 +5,7 @@
 #include <gui/icons.h>
 
 #include <core.h>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -357,7 +358,7 @@ void SinkManager::showMenu() {
         ImGui::Text("%s", name.c_str());
 
         ImGui::SetNextItemWidth(menuWidth);
-        if (ImGui::Combo(CONCAT("##_sdrpp_sink_select_", name), &stream->providerId, provStr.c_str())) {
+        if (ImGui::Combo(CONCAT(trans::tr("##_sdrpp_sink_select_"), name), &stream->providerId, provStr.c_str())) {
             setStreamSink(name, providerNames[stream->providerId]);
             core::configManager.acquire();
             saveStreamConfig(name);

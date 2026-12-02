@@ -23,6 +23,7 @@
 #include "filters.h"
 #include <dsp/math/normalize_phase.h>
 #include <fstream>
+#include <utils/translation.h>
 
 #define CONCAT(a, b) ((std::string(a) + b).c_str())
 
@@ -119,34 +120,34 @@ class ATVDecoderModule : public ModuleManager::Instance {
         ImGui::FillWidth();
         _this->img.draw();
 
-        ImGui::TextUnformatted("Horizontal Sync:");
+        ImGui::TextUnformatted(trans::tr("Horizontal Sync:"));
         ImGui::SameLine();
         if (_this->sync.locked > 750) {
-            ImGui::TextColored(ImVec4(0, 1, 0, 1), "Locked");
+            ImGui::TextColored(ImVec4(0, 1, 0, 1),trans::tr("Locked"));
         }
         else {
-            ImGui::TextUnformatted("Not locked");
+            ImGui::TextUnformatted(trans::tr("Not locked"));
         }
 
-        ImGui::TextUnformatted("Vertical Sync:");
+        ImGui::TextUnformatted(trans::tr("Vertical Sync:"));
         ImGui::SameLine();
         if (_this->vlock > 15) {
-            ImGui::TextColored(ImVec4(0, 1, 0, 1), "Locked");
+            ImGui::TextColored(ImVec4(0, 1, 0, 1),trans::tr("Locked"));
         }
         else {
-            ImGui::TextUnformatted("Not locked");
+            ImGui::TextUnformatted(trans::tr("Not locked"));
         }
 
-        ImGui::Checkbox("Fast Lock", &_this->sync.fastLock);
-        ImGui::Checkbox("Color Mode", &_this->colorMode);
+        ImGui::Checkbox(trans::tr("Fast Lock"), &_this->sync.fastLock);
+        ImGui::Checkbox(trans::tr("Color Mode"), &_this->colorMode);
 
         if (!_this->enabled) {
             style::endDisabled();
         }
 
-        ImGui::Text("Gain: %f", _this->gain);
-        ImGui::Text("Offset: %f", _this->offset);
-        ImGui::Text("Subcarrier: %f", _this->subcarrierFreq);
+        ImGui::Text(trans::tr("Gain: %f"), _this->gain);
+        ImGui::Text(trans::tr("Offset: %f"), _this->offset);
+        ImGui::Text(trans::tr("Subcarrier: %f"), _this->subcarrierFreq);
     }
 
     uint32_t pp = 0;
