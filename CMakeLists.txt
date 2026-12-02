@@ -75,6 +75,9 @@ option(COPY_MSVC_REDISTRIBUTABLES "Copy over the Visual C++ Redistributable" OFF
 
 # Third party dependency directories
 # Can be overridden at configure time (eg: portable/extracted PothosSDR)
+if (MSVC AND NOT DEFINED POTHOS_SDR_DIR)
+    set(POTHOS_SDR_DIR "C:/Program Files/PothosSDR")
+endif()
 set(POTHOS_SDR_DIR "${POTHOS_SDR_DIR}" CACHE PATH "PothosSDR installation directory")
 set(RTAUDIO_DIR "${RTAUDIO_DIR}" CACHE PATH "RtAudio installation directory")
 # Module cmake path
