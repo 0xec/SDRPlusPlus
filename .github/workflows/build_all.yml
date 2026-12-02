@@ -4,9 +4,14 @@ on:
     push:
         branches-ignore:
         - nightly
+        tags:
+        - 'v*'
     pull_request:
         branches-ignore:
         - nightly
+
+permissions:
+    contents: read
 
 env:
     # Customize the CMake build type here (Release, Debug, RelWithDebInfo, etc.)
@@ -21,36 +26,36 @@ jobs:
         - uses: actions/checkout@v4
         
         - name: Create Build Environment
-          run: cmake -E make_directory ${{runner.workspace}}/build
+          run: cmake -E make_directory ${{ github.workspace }}/../build
 
         - name: Download PothosSDR
-          run: Invoke-WebRequest -Uri "https://downloads.myriadrf.org/builds/PothosSDR/PothosSDR-2020.01.26-vc14-x64.exe" -OutFile ${{runner.workspace}}/pothos.exe
+          run: Invoke-WebRequest -Uri "https://downloads.myriadrf.org/builds/PothosSDR/PothosSDR-2020.01.26-vc14-x64.exe" -OutFile ${{ github.workspace }}/../pothos.exe
 
         - name: Install PothosSDR
-          run: mkdir "C:/Program Files/PothosSDR" ; 7z x ${{runner.workspace}}/pothos.exe -o"C:/Program Files/PothosSDR/"
+          run: mkdir "C:/Program Files/PothosSDR" ; 7z x ${{ github.workspace }}/../pothos.exe -o"C:/Program Files/PothosSDR/"
 
         - name: Download libusb
-          run: Invoke-WebRequest -Uri "https://github.com/libusb/libusb/releases/download/v1.0.23/libusb-1.0.23.7z" -OutFile ${{runner.workspace}}/libusb.7z
+          run: Invoke-WebRequest -Uri "https://github.com/libusb/libusb/releases/download/v1.0.23/libusb-1.0.23.7z" -OutFile ${{ github.workspace }}/../libusb.7z
 
         - name: Patch Pothos with earlier libusb version
-          working-directory: ${{runner.workspace}}
+          working-directory: ${{ github.workspace }}/..
           run: 7z x libusb.7z -olibusb_old ; rm "C:/Program Files/PothosSDR/bin/libusb-1.0.dll" ; cp "libusb_old/MS64/dll/libusb-1.0.dll" "C:/Program Files/PothosSDR/bin/" ; rm "C:/Program Files/PothosSDR/lib/libusb-1.0.lib" ; cp "libusb_old/MS64/dll/libusb-1.0.lib" "C:/Program Files/PothosSDR/lib/"
  
         - name: Patch Pothos with newer librtlsdr version
           run: Invoke-WebRequest -Uri "https://www.sdrpp.org/rtlsdr.dll" -OutFile "C:/Program Files/PothosSDR/bin/rtlsdr.dll"
 
         - name: Download libiio
-          run: Invoke-WebRequest -Uri "https://github.com/analogdevicesinc/libiio/releases/download/v0.26/Windows.zip" -OutFile ${{runner.workspace}}/libiio.zip
+          run: Invoke-WebRequest -Uri "https://github.com/analogdevicesinc/libiio/releases/download/v0.26/Windows.zip" -OutFile ${{ github.workspace }}/../libiio.zip
 
         - name: Patch Pothos with newer libiio version
-          working-directory: ${{runner.workspace}}
+          working-directory: ${{ github.workspace }}/..
           run: 7z x libiio.zip ; rm "C:/Program Files/PothosSDR/bin/libiio.dll" ; cp "Windows-VS-2019-x64/libiio.dll" "C:/Program Files/PothosSDR/bin/" ; cp "Windows-VS-2019-x64/libserialport-0.dll" "C:/Program Files/PothosSDR/bin/" ; cp "Windows-VS-2019-x64/libxml2.dll" "C:/Program Files/PothosSDR/bin/" ; cp "Windows-VS-2019-x64/libiio.lib" "C:/Program Files/PothosSDR/lib/" ; cp "include/iio.h" "C:/Program Files/PothosSDR/include/"
 
         - name: Download SDRPlay API
-          run: Invoke-WebRequest -Uri "https://www.sdrpp.org/SDRplay.zip" -OutFile ${{runner.workspace}}/SDRplay.zip
+          run: Invoke-WebRequest -Uri "https://www.sdrpp.org/SDRplay.zip" -OutFile ${{ github.workspace }}/../SDRplay.zip
 
         - name: Install SDRPlay API
-          run: 7z x ${{runner.workspace}}/SDRplay.zip -o"C:/Program Files/"
+          run: 7z x ${{ github.workspace }}/../SDRplay.zip -o"C:/Program Files/"
 
         - name: Download codec2
           run: git clone https://github.com/drowe67/codec2
@@ -86,22 +91,22 @@ jobs:
           run: git clone https://github.com/hydrasdr/rfone_host; cd rfone_host/ ; mkdir build ; cd build ; cmake .. -DCMAKE_BUILD_TYPE=Release "-DLIBUSB_LIBRARIES=C:\Program Files\PothosSDR\lib\libusb-1.0.lib" "-DLIBUSB_INCLUDE_DIR=C:\Program Files\PothosSDR\include\libusb-1.0" "-DTHREADS_PTHREADS_WIN32_LIBRARY=C:\Program Files\PothosSDR\lib\pthreadVC2.lib" "-DTHREADS_PTHREADS_INCLUDE_DIR=C:\Program Files\PothosSDR\include" ; cmake --build . --config Release ; cmake --install .
 
         - name: Prepare CMake
-          working-directory: ${{runner.workspace}}/build
+          working-directory: ${{ github.workspace }}/../build
           run: cmake -DCOPY_MSVC_REDISTRIBUTABLES=ON "$Env:GITHUB_WORKSPACE" "-DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake" -DOPT_BUILD_BLADERF_SOURCE=ON -DOPT_BUILD_LIMESDR_SOURCE=ON -DOPT_BUILD_PERSEUS_SOURCE=ON -DOPT_BUILD_SDRPLAY_SOURCE=ON -DOPT_BUILD_NEW_PORTAUDIO_SINK=ON -DOPT_BUILD_M17_DECODER=ON -DOPT_BUILD_RFNM_SOURCE=ON -DOPT_BUILD_FOBOSSDR_SOURCE=ON -DOPT_BUILD_HYDRASDR_SOURCE=ON
 
         - name: Build
-          working-directory: ${{runner.workspace}}/build
+          working-directory: ${{ github.workspace }}/../build
           run: cmake --build . --config Release --verbose
 
         - name: Create Archive
-          working-directory: ${{runner.workspace}}
+          working-directory: ${{ github.workspace }}/..
           run: '&($Env:GITHUB_WORKSPACE + "/make_windows_package.ps1") ./build ($Env:GITHUB_WORKSPACE + "/root")'
 
         - name: Save Archive
           uses: actions/upload-artifact@v4
           with:
               name: sdrpp_windows_x64
-              path: ${{runner.workspace}}/sdrpp_windows_x64.zip
+              path: ${{ github.workspace }}/../sdrpp_windows_x64.zip
 
     build_macos_intel:
         runs-on: macos-15-intel
@@ -110,7 +115,7 @@ jobs:
         - uses: actions/checkout@v4
         
         - name: Create Build Environment
-          run: cmake -E make_directory ${{runner.workspace}}/build
+          run: cmake -E make_directory ${{ github.workspace }}/../build
 
         - name: Install dependencies
           run: brew install pkg-config libusb fftw glfw airspy airspyhf portaudio hackrf libbladerf codec2 zstd autoconf automake libtool spdlog && pip3 install mako --break-system-packages
@@ -149,22 +154,22 @@ jobs:
           run: wget https://dragnlabs.com/host-tools/dlcr_host_v0.3.0.zip && mkdir dlcr_host && cd dlcr_host && 7z x ../dlcr_host_v0.3.0.zip && mkdir build && cd build && cmake -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15 .. -DCMAKE_BUILD_TYPE=Release && make -j2 && sudo make install && cd ../../
 
         - name: Prepare CMake
-          working-directory: ${{runner.workspace}}/build
+          working-directory: ${{ github.workspace }}/../build
           run: cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15 $GITHUB_WORKSPACE -DOPT_BUILD_PLUTOSDR_SOURCE=ON -DOPT_BUILD_BLADERF_SOURCE=ON -DOPT_BUILD_SDRPLAY_SOURCE=ON -DOPT_BUILD_LIMESDR_SOURCE=ON -DOPT_BUILD_AUDIO_SINK=OFF -DOPT_BUILD_PORTAUDIO_SINK=ON -DOPT_BUILD_NEW_PORTAUDIO_SINK=ON -DOPT_BUILD_M17_DECODER=ON -DOPT_BUILD_PERSEUS_SOURCE=ON -DOPT_BUILD_AUDIO_SOURCE=OFF -DOPT_BUILD_RFNM_SOURCE=ON -DOPT_BUILD_FOBOSSDR_SOURCE=ON  -DOPT_BUILD_HYDRASDR_SOURCE=ON -DOPT_BUILD_DRAGONLABS_SOURCE=ON -DUSE_BUNDLE_DEFAULTS=ON -DCMAKE_BUILD_TYPE=Release
 
         - name: Build
-          working-directory: ${{runner.workspace}}/build
+          working-directory: ${{ github.workspace }}/../build
           run: make VERBOSE=1 -j3
 
         - name: Create Archive
-          working-directory: ${{runner.workspace}}
-          run: cd $GITHUB_WORKSPACE && sh make_macos_bundle.sh ${{runner.workspace}}/build ./SDR++.app && zip -r ${{runner.workspace}}/sdrpp_macos_intel.zip SDR++.app
+          working-directory: ${{ github.workspace }}/..
+          run: cd $GITHUB_WORKSPACE && sh make_macos_bundle.sh ${{ github.workspace }}/../build ./SDR++.app && zip -r ${{ github.workspace }}/../sdrpp_macos_intel.zip SDR++.app
 
         - name: Save Archive
           uses: actions/upload-artifact@v4
           with:
               name: sdrpp_macos_intel
-              path: ${{runner.workspace}}/sdrpp_macos_intel.zip
+              path: ${{ github.workspace }}/../sdrpp_macos_intel.zip
 
     build_macos_arm:
         runs-on: macos-15
@@ -173,7 +178,7 @@ jobs:
         - uses: actions/checkout@v4
         
         - name: Create Build Environment
-          run: cmake -E make_directory ${{runner.workspace}}/build
+          run: cmake -E make_directory ${{ github.workspace }}/../build
 
         - name: Install dependencies
           run: brew install pkg-config libusb fftw glfw airspy airspyhf portaudio hackrf libbladerf codec2 zstd autoconf automake libtool spdlog && pip3 install mako --break-system-packages
@@ -212,22 +217,22 @@ jobs:
           run: wget https://dragnlabs.com/host-tools/dlcr_host_v0.3.0.zip && mkdir dlcr_host && cd dlcr_host && 7z x ../dlcr_host_v0.3.0.zip && mkdir build && cd build && cmake -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15 .. -DCMAKE_BUILD_TYPE=Release && make -j2 && sudo make install && cd ../../
 
         - name: Prepare CMake
-          working-directory: ${{runner.workspace}}/build
+          working-directory: ${{ github.workspace }}/../build
           run: cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15 $GITHUB_WORKSPACE -DOPT_BUILD_PLUTOSDR_SOURCE=ON -DOPT_BUILD_BLADERF_SOURCE=ON -DOPT_BUILD_SDRPLAY_SOURCE=ON -DOPT_BUILD_LIMESDR_SOURCE=ON -DOPT_BUILD_AUDIO_SINK=OFF -DOPT_BUILD_PORTAUDIO_SINK=ON -DOPT_BUILD_NEW_PORTAUDIO_SINK=ON -DOPT_BUILD_M17_DECODER=OFF -DOPT_BUILD_PERSEUS_SOURCE=OFF -DOPT_BUILD_AUDIO_SOURCE=OFF -DOPT_BUILD_RFNM_SOURCE=ON -DOPT_BUILD_FOBOSSDR_SOURCE=ON -DOPT_BUILD_HYDRASDR_SOURCE=ON -DOPT_BUILD_DRAGONLABS_SOURCE=ON -DUSE_BUNDLE_DEFAULTS=ON -DCMAKE_BUILD_TYPE=Release
 
         - name: Build
-          working-directory: ${{runner.workspace}}/build
+          working-directory: ${{ github.workspace }}/../build
           run: make VERBOSE=1 -j3
 
         - name: Create Archive
-          working-directory: ${{runner.workspace}}
-          run: cd $GITHUB_WORKSPACE && sh make_macos_bundle.sh ${{runner.workspace}}/build ./SDR++.app && zip -r ${{runner.workspace}}/sdrpp_macos_arm.zip SDR++.app
+          working-directory: ${{ github.workspace }}/..
+          run: cd $GITHUB_WORKSPACE && sh make_macos_bundle.sh ${{ github.workspace }}/../build ./SDR++.app && zip -r ${{ github.workspace }}/../sdrpp_macos_arm.zip SDR++.app
 
         - name: Save Archive
           uses: actions/upload-artifact@v4
           with:
               name: sdrpp_macos_arm
-              path: ${{runner.workspace}}/sdrpp_macos_arm.zip
+              path: ${{ github.workspace }}/../sdrpp_macos_arm.zip
 
     build_debian_bookworm_amd64:
         runs-on: ubuntu-latest
@@ -242,14 +247,14 @@ jobs:
           run: docker run --name build -v $GITHUB_WORKSPACE:/root/SDRPlusPlus --env BUILD_NO="-$GITHUB_RUN_NUMBER" sdrpp_build /root/do_build.sh
 
         - name: Recover Deb Archive
-          working-directory: ${{runner.workspace}}
+          working-directory: ${{ github.workspace }}/..
           run: docker cp build:/root/SDRPlusPlus/sdrpp_debian_amd64.deb ./
 
         - name: Save Deb Archive
           uses: actions/upload-artifact@v4
           with:
               name: sdrpp_debian_bookworm_amd64
-              path: ${{runner.workspace}}/sdrpp_debian_amd64.deb
+              path: ${{ github.workspace }}/../sdrpp_debian_amd64.deb
 
     build_debian_bookworm_aarch64:
         runs-on: ubuntu-24.04-arm
@@ -264,14 +269,14 @@ jobs:
           run: docker run --name build -v $GITHUB_WORKSPACE:/root/SDRPlusPlus --env BUILD_NO="-$GITHUB_RUN_NUMBER" sdrpp_build /root/do_build.sh
 
         - name: Recover Deb Archive
-          working-directory: ${{runner.workspace}}
+          working-directory: ${{ github.workspace }}/..
           run: docker cp build:/root/SDRPlusPlus/sdrpp_debian_amd64.deb ./
 
         - name: Save Deb Archive
           uses: actions/upload-artifact@v4
           with:
               name: sdrpp_debian_bookworm_aarch64
-              path: ${{runner.workspace}}/sdrpp_debian_amd64.deb
+              path: ${{ github.workspace }}/../sdrpp_debian_amd64.deb
 
     build_debian_trixie_amd64:
         runs-on: ubuntu-latest
@@ -286,14 +291,14 @@ jobs:
           run: docker run --name build -v $GITHUB_WORKSPACE:/root/SDRPlusPlus --env BUILD_NO="-$GITHUB_RUN_NUMBER" sdrpp_build /root/do_build.sh
 
         - name: Recover Deb Archive
-          working-directory: ${{runner.workspace}}
+          working-directory: ${{ github.workspace }}/..
           run: docker cp build:/root/SDRPlusPlus/sdrpp_debian_amd64.deb ./
 
         - name: Save Deb Archive
           uses: actions/upload-artifact@v4
           with:
               name: sdrpp_debian_trixie_amd64
-              path: ${{runner.workspace}}/sdrpp_debian_amd64.deb
+              path: ${{ github.workspace }}/../sdrpp_debian_amd64.deb
 
     build_debian_trixie_aarch64:
         runs-on: ubuntu-24.04-arm
@@ -308,14 +313,14 @@ jobs:
           run: docker run --name build -v $GITHUB_WORKSPACE:/root/SDRPlusPlus --env BUILD_NO="-$GITHUB_RUN_NUMBER" sdrpp_build /root/do_build.sh
 
         - name: Recover Deb Archive
-          working-directory: ${{runner.workspace}}
+          working-directory: ${{ github.workspace }}/..
           run: docker cp build:/root/SDRPlusPlus/sdrpp_debian_amd64.deb ./
 
         - name: Save Deb Archive
           uses: actions/upload-artifact@v4
           with:
               name: sdrpp_debian_trixie_aarch64
-              path: ${{runner.workspace}}/sdrpp_debian_amd64.deb
+              path: ${{ github.workspace }}/../sdrpp_debian_amd64.deb
 
     build_debian_sid_amd64:
         runs-on: ubuntu-latest
@@ -330,14 +335,14 @@ jobs:
           run: docker run --name build -v $GITHUB_WORKSPACE:/root/SDRPlusPlus --env BUILD_NO="-$GITHUB_RUN_NUMBER" sdrpp_build /root/do_build.sh
 
         - name: Recover Deb Archive
-          working-directory: ${{runner.workspace}}
+          working-directory: ${{ github.workspace }}/..
           run: docker cp build:/root/SDRPlusPlus/sdrpp_debian_amd64.deb ./
 
         - name: Save Deb Archive
           uses: actions/upload-artifact@v4
           with:
               name: sdrpp_debian_sid_amd64
-              path: ${{runner.workspace}}/sdrpp_debian_amd64.deb
+              path: ${{ github.workspace }}/../sdrpp_debian_amd64.deb
 
     build_debian_sid_aarch64:
         runs-on: ubuntu-24.04-arm
@@ -352,14 +357,14 @@ jobs:
           run: docker run --name build -v $GITHUB_WORKSPACE:/root/SDRPlusPlus --env BUILD_NO="-$GITHUB_RUN_NUMBER" sdrpp_build /root/do_build.sh
 
         - name: Recover Deb Archive
-          working-directory: ${{runner.workspace}}
+          working-directory: ${{ github.workspace }}/..
           run: docker cp build:/root/SDRPlusPlus/sdrpp_debian_amd64.deb ./
 
         - name: Save Deb Archive
           uses: actions/upload-artifact@v4
           with:
               name: sdrpp_debian_sid_aarch64
-              path: ${{runner.workspace}}/sdrpp_debian_amd64.deb
+              path: ${{ github.workspace }}/../sdrpp_debian_amd64.deb
 
     build_ubuntu_focal_amd64:
         runs-on: ubuntu-latest
@@ -374,14 +379,14 @@ jobs:
           run: docker run --name build -v $GITHUB_WORKSPACE:/root/SDRPlusPlus --env BUILD_NO="-$GITHUB_RUN_NUMBER" sdrpp_build /root/do_build.sh
 
         - name: Recover Deb Archive
-          working-directory: ${{runner.workspace}}
+          working-directory: ${{ github.workspace }}/..
           run: docker cp build:/root/SDRPlusPlus/sdrpp_debian_amd64.deb ./
 
         - name: Save Deb Archive
           uses: actions/upload-artifact@v4
           with:
               name: sdrpp_ubuntu_focal_amd64
-              path: ${{runner.workspace}}/sdrpp_debian_amd64.deb
+              path: ${{ github.workspace }}/../sdrpp_debian_amd64.deb
 
     build_ubuntu_focal_aarch64:
         runs-on: ubuntu-24.04-arm
@@ -396,14 +401,14 @@ jobs:
           run: docker run --name build -v $GITHUB_WORKSPACE:/root/SDRPlusPlus --env BUILD_NO="-$GITHUB_RUN_NUMBER" sdrpp_build /root/do_build.sh
 
         - name: Recover Deb Archive
-          working-directory: ${{runner.workspace}}
+          working-directory: ${{ github.workspace }}/..
           run: docker cp build:/root/SDRPlusPlus/sdrpp_debian_amd64.deb ./
 
         - name: Save Deb Archive
           uses: actions/upload-artifact@v4
           with:
               name: sdrpp_ubuntu_focal_aarch64
-              path: ${{runner.workspace}}/sdrpp_debian_amd64.deb
+              path: ${{ github.workspace }}/../sdrpp_debian_amd64.deb
 
     build_ubuntu_jammy_amd64:
         runs-on: ubuntu-latest
@@ -418,14 +423,14 @@ jobs:
           run: docker run --name build -v $GITHUB_WORKSPACE:/root/SDRPlusPlus --env BUILD_NO="-$GITHUB_RUN_NUMBER" sdrpp_build /root/do_build.sh
 
         - name: Recover Deb Archive
-          working-directory: ${{runner.workspace}}
+          working-directory: ${{ github.workspace }}/..
           run: docker cp build:/root/SDRPlusPlus/sdrpp_debian_amd64.deb ./
 
         - name: Save Deb Archive
           uses: actions/upload-artifact@v4
           with:
               name: sdrpp_ubuntu_jammy_amd64
-              path: ${{runner.workspace}}/sdrpp_debian_amd64.deb
+              path: ${{ github.workspace }}/../sdrpp_debian_amd64.deb
 
     build_ubuntu_jammy_aarch64:
         runs-on: ubuntu-24.04-arm
@@ -440,14 +445,14 @@ jobs:
           run: docker run --name build -v $GITHUB_WORKSPACE:/root/SDRPlusPlus --env BUILD_NO="-$GITHUB_RUN_NUMBER" sdrpp_build /root/do_build.sh
 
         - name: Recover Deb Archive
-          working-directory: ${{runner.workspace}}
+          working-directory: ${{ github.workspace }}/..
           run: docker cp build:/root/SDRPlusPlus/sdrpp_debian_amd64.deb ./
 
         - name: Save Deb Archive
           uses: actions/upload-artifact@v4
           with:
               name: sdrpp_ubuntu_jammy_aarch64
-              path: ${{runner.workspace}}/sdrpp_debian_amd64.deb
+              path: ${{ github.workspace }}/../sdrpp_debian_amd64.deb
 
     build_ubuntu_noble_amd64:
         runs-on: ubuntu-latest
@@ -462,14 +467,14 @@ jobs:
           run: docker run --name build -v $GITHUB_WORKSPACE:/root/SDRPlusPlus --env BUILD_NO="-$GITHUB_RUN_NUMBER" sdrpp_build /root/do_build.sh
 
         - name: Recover Deb Archive
-          working-directory: ${{runner.workspace}}
+          working-directory: ${{ github.workspace }}/..
           run: docker cp build:/root/SDRPlusPlus/sdrpp_debian_amd64.deb ./
 
         - name: Save Deb Archive
           uses: actions/upload-artifact@v4
           with:
               name: sdrpp_ubuntu_noble_amd64
-              path: ${{runner.workspace}}/sdrpp_debian_amd64.deb
+              path: ${{ github.workspace }}/../sdrpp_debian_amd64.deb
 
     build_ubuntu_noble_aarch64:
         runs-on: ubuntu-24.04-arm
@@ -484,14 +489,14 @@ jobs:
           run: docker run --name build -v $GITHUB_WORKSPACE:/root/SDRPlusPlus --env BUILD_NO="-$GITHUB_RUN_NUMBER" sdrpp_build /root/do_build.sh
 
         - name: Recover Deb Archive
-          working-directory: ${{runner.workspace}}
+          working-directory: ${{ github.workspace }}/..
           run: docker cp build:/root/SDRPlusPlus/sdrpp_debian_amd64.deb ./
 
         - name: Save Deb Archive
           uses: actions/upload-artifact@v4
           with:
               name: sdrpp_ubuntu_noble_aarch64
-              path: ${{runner.workspace}}/sdrpp_debian_amd64.deb
+              path: ${{ github.workspace }}/../sdrpp_debian_amd64.deb
 
 
 
@@ -508,14 +513,14 @@ jobs:
           run: docker run --name build -v $GITHUB_WORKSPACE:/root/SDRPlusPlus --env BUILD_NO="-$GITHUB_RUN_NUMBER" sdrpp_build /root/do_build.sh
 
         - name: Recover Deb Archive
-          working-directory: ${{runner.workspace}}
+          working-directory: ${{ github.workspace }}/..
           run: docker cp build:/root/SDRPlusPlus/sdrpp_debian_amd64.deb ./
 
         - name: Save Deb Archive
           uses: actions/upload-artifact@v4
           with:
               name: sdrpp_ubuntu_resolute_amd64
-              path: ${{runner.workspace}}/sdrpp_debian_amd64.deb
+              path: ${{ github.workspace }}/../sdrpp_debian_amd64.deb
 
     build_ubuntu_resolute_aarch64:
         runs-on: ubuntu-24.04-arm
@@ -530,14 +535,14 @@ jobs:
           run: docker run --name build -v $GITHUB_WORKSPACE:/root/SDRPlusPlus --env BUILD_NO="-$GITHUB_RUN_NUMBER" sdrpp_build /root/do_build.sh
 
         - name: Recover Deb Archive
-          working-directory: ${{runner.workspace}}
+          working-directory: ${{ github.workspace }}/..
           run: docker cp build:/root/SDRPlusPlus/sdrpp_debian_amd64.deb ./
 
         - name: Save Deb Archive
           uses: actions/upload-artifact@v4
           with:
               name: sdrpp_ubuntu_resolute_aarch64
-              path: ${{runner.workspace}}/sdrpp_debian_amd64.deb
+              path: ${{ github.workspace }}/../sdrpp_debian_amd64.deb
   
 
     build_android:
@@ -547,25 +552,25 @@ jobs:
         - uses: actions/checkout@v4
 
         - name: Fetch container
-          working-directory: ${{runner.workspace}}
+          working-directory: ${{ github.workspace }}/..
           run: git clone https://github.com/AlexandreRouma/android-sdr-kit
         
         - name: Build container
-          working-directory: ${{runner.workspace}}/android-sdr-kit
+          working-directory: ${{ github.workspace }}/../android-sdr-kit
           run: docker build --progress=plain -t android-sdr-kit .
 
         - name: Build
           run: docker run --name build -v $GITHUB_WORKSPACE:/root/SDRPlusPlus android-sdr-kit /bin/bash -l -c "cd /root/SDRPlusPlus/android && gradle --info assembleDebug"
 
         - name: Recover APK
-          working-directory: ${{runner.workspace}}
+          working-directory: ${{ github.workspace }}/..
           run: docker cp build:/root/SDRPlusPlus/android/app/build/outputs/apk/debug/app-debug.apk ./ && mv app-debug.apk sdrpp.apk
 
         - name: Save APK
           uses: actions/upload-artifact@v4
           with:
               name: sdrpp_android
-              path: ${{runner.workspace}}/sdrpp.apk
+              path: ${{ github.workspace }}/../sdrpp.apk
 
     create_full_archive:
         needs: [
@@ -625,6 +630,8 @@ jobs:
         needs: [create_full_archive]
         runs-on: ubuntu-latest
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+        permissions:
+            contents: write
 
         steps:
         - name: Download All Builds
@@ -632,6 +639,34 @@ jobs:
 
         - name: Update Nightly
           run: gh release upload nightly sdrpp_all/* -R ${{github.repository}} --clobber
+
+    publish_release:
+        needs: [create_full_archive]
+        runs-on: ubuntu-latest
+        if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
+        permissions:
+            contents: write
+
+        steps:
+        - name: Download All Builds
+          uses: actions/download-artifact@v4
+          with:
+              name: sdrpp_all
+              path: release-assets
+
+        - name: Create GitHub Release
+          env:
+              TAG_NAME: ${{ github.ref_name }}
+          run: |
+              if gh release view "$TAG_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+                  gh release upload "$TAG_NAME" release-assets/* --repo "$GITHUB_REPOSITORY" --clobber
+              else
+                  gh release create "$TAG_NAME" release-assets/* \
+                      --repo "$GITHUB_REPOSITORY" \
+                      --verify-tag \
+                      --generate-notes \
+                      --title "SDR++ $TAG_NAME"
+              fi
 
     check_spelling:
         runs-on: ubuntu-latest
